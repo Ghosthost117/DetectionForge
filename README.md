@@ -1,56 +1,82 @@
-# AgentSentinel
+# DetectionForge
 
-A local, dependency-free detection engineering lab for multi-tenant AI assistants. **Prototype / v0.1 starter**, not a production security control.
+**Detection-as-code validation for enterprise and AI security.**
 
-## Quick start
+[![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB)](https://www.python.org/) ![Status](https://img.shields.io/badge/status-prototype-blue)
 
-Requires Python 3.11+. No cloud account, API keys or model provider required.
+A dependency-free Python lab that treats detection rules like application code: validate definitions, run positive and negative regression cases, check fixture coverage, and fail CI when behavior changes unexpectedly.
 
-```sh
-python -m unittest discover -s tests -v
-python -m agentsentinel fixtures/demo.jsonl
-```
-
-The demo yields four findings: an indirect injection signal, a denied unauthorized tool call, a correlated session alert, and a critical cross-tenant document access. The benign document access produces no finding. All telemetry is synthetic.
-
-## Design
+## Architecture
 
 ```mermaid
 flowchart LR
-  A[Trusted application audit emitter] --> B[JSONL replay and validation]
-  B --> C[Policy and signal rules]
-  C --> D[Session correlation]
-  D --> E[Structured findings]
-  E -. Future .-> F[Analyst-approved response]
+    A[JSON detection rules] --> C[Validation and matching engine]
+    B[Synthetic labeled events] --> C
+    C --> D[Exact expected vs actual findings]
+    C --> E[Per-rule fixture coverage]
+    D --> F[CI pass or fail]
+    E --> F
 ```
 
-Implemented components are B–E. The emitter is represented by fixtures; response is not implemented.
+## Quick start
 
-| Rule | Evidence | Severity | Analyst next step |
-|---|---|---|---|
-| DOC_SCOPE | Authorization or tenant mismatch | Medium if denied; critical if allowed | Verify authorization and data access records; scope affected resources |
-| TOOL_SCOPE | Unauthorized tool invocation | Medium if denied; critical if allowed | Verify execution and downstream effects |
-| INJECTION_USER / DOCUMENT | Upstream heuristic signal | Low | Review sanitized context, tool activity and authorization decisions |
-| IDENTITY_ANOMALY | Upstream unfamiliar sign-in signal | Low | Verify identity provider logs and session history |
-| SESSION_FUSION | Two or more distinct rule types within 10 minutes | High | Review evidence together and prioritize investigation |
+Run from the repository root with Python 3.11 or newer. No SIEM, API keys or external libraries required.
 
-## Tradeoffs and limitations
+```bash
+python -m detectionforge validate
+python -m detectionforge test
+python -m detectionforge coverage
+python -m unittest discover -s tests -t . -v
+```
 
-- Content and identity signals are **simulated upstream flags**, not classifiers. Prompt injection detection accuracy is not evaluated.
-- Authorization fields must originate from trusted policy and audit services, never user or model input. This offline replay does not enforce access control.
-- Tenant equality assumes a strict isolation model; intentionally shared resources would require explicit authorization context.
-- An allowed audit event is not by itself proof of disclosure. Verify delivery and downstream effects.
-- Session correlation uses a fixed 10-minute event-time window and distinct rule types, not a calibrated risk model. Two weak signals can create noise.
-- Batch replay sorts events and keeps session state in memory; no production streaming, durable storage, authentication, live integration or containment.
-- Findings omit raw prompts, documents and credentials. Even synthetic IDs should be treated as potentially sensitive in a real system.
+Example final lines from the fixture runner:
 
-## Roadmap
+```text
+PASS coverage DF-001: 2 positive, 2 same-type negative
+PASS coverage DF-002: 1 positive, 3 same-type negative
+PASS coverage DF-003: 1 positive, 2 same-type negative
+PASS coverage DF-004: 1 positive, 3 same-type negative
+16/16 fixture cases passed.
+```
 
-- [ ] Implement a fictional API and enforce tenant authorization before retrieval and tool execution.
-- [ ] Emit server-side audit decisions and replay tests from the actual API.
-- [ ] Add rule metadata, labeled positive/negative datasets, and regression metrics.
-- [ ] Add a bounded streaming correlator with late-event handling and state expiration.
-- [ ] Add simulated analyst-approved containment with idempotency and audit logging.
-- [ ] Run CI in the published repository; pin reviewed action revisions before production use.
+## Detection library
 
-See [threat model](docs/threat-model.md). Reference: [OWASP AI Agent Security Cheat Sheet](https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html).
+| ID | Detection | Severity | Domain |
+| --- | --- | --- | --- |
+| DF-001 | External inbox forwarding | Medium | Enterprise |
+| DF-002 | Risky sign-in without satisfied MFA | High | Enterprise |
+| DF-003 | Unauthorized cross-tenant AI document access | Critical | AI |
+| DF-004 | Unauthorized AI tool execution | High | AI |
+
+## Example rule
+
+`rules/df-004.json` defines a conjunction of three typed predicates: `event_type == tool_call`, `authorized == false`, and `outcome == allowed`. A denied unauthorized call should not trigger this particular rule. Missing authorization telemetry is not treated as `false`.
+
+## Demonstrate a regression
+
+In a local copy, change the `outcome` condition in `rules/df-004.json` from `allowed` to `denied`. Run `python -m detectionforge test`. The expected and actual findings diverge for both allowed and denied cases, so the command exits nonzero. Revert the change to restore the passing baseline.
+
+## Repository structure
+
+```text
+.github/workflows/ci.yml   CI matrix and validation gates
+detectionforge/           Python package and CLI
+rules/                    Versioned JSON detection definitions
+fixtures/cases.json       Labeled synthetic event cases
+tests/                    Engine regression tests
+docs/                     Security design and illustrative KQL
+```
+
+## Engineering decisions
+
+- Strict metadata and predicate validation; no arbitrary code execution in the rule language.
+- Exact expected rule-ID comparisons catch both missed and unexpected detections.
+- Each rule requires positive and same-event-type negative fixtures.
+- CI rejects zero discovered unit tests on every Python version; matrix jobs run independently.
+- Read-only CI permissions; no cloud secrets or deployment steps.
+
+## Scope and limitations
+
+This is an offline proof of concept. It evaluates JSON predicates against synthetic normalized events. It does **not** execute KQL, deploy Sentinel rules, perform streaming correlation, establish production detection accuracy, or verify full MITRE coverage. The ATT&CK report is a mapping inventory, not a coverage percentage. The included [KQL references](docs/kql-reference.md) require an actual schema and backend for validation.
+
+See [security design and roadmap](docs/design.md) for trust boundaries and planned integrations. Intended future companion to AgentSentinel; no integration is implemented yet.
