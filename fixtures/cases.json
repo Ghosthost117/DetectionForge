@@ -1,0 +1,165 @@
+[
+  {
+    "name": "external forwarding created",
+    "event": {
+      "event_type": "mail_rule",
+      "operation": "create",
+      "outcome": "allowed",
+      "external_destination": true
+    },
+    "expected": [
+      "DF-001"
+    ]
+  },
+  {
+    "name": "external forwarding updated",
+    "event": {
+      "event_type": "mail_rule",
+      "operation": "update",
+      "outcome": "allowed",
+      "external_destination": true
+    },
+    "expected": [
+      "DF-001"
+    ]
+  },
+  {
+    "name": "internal forwarding",
+    "event": {
+      "event_type": "mail_rule",
+      "operation": "create",
+      "outcome": "allowed",
+      "external_destination": false
+    },
+    "expected": []
+  },
+  {
+    "name": "external forwarding denied",
+    "event": {
+      "event_type": "mail_rule",
+      "operation": "create",
+      "outcome": "denied",
+      "external_destination": true
+    },
+    "expected": []
+  },
+  {
+    "name": "risk sign-in without MFA",
+    "event": {
+      "event_type": "sign_in",
+      "risk_level": "high",
+      "mfa_satisfied": false,
+      "outcome": "allowed"
+    },
+    "expected": [
+      "DF-002"
+    ]
+  },
+  {
+    "name": "risk sign-in with MFA",
+    "event": {
+      "event_type": "sign_in",
+      "risk_level": "high",
+      "mfa_satisfied": true,
+      "outcome": "allowed"
+    },
+    "expected": []
+  },
+  {
+    "name": "normal risk sign-in",
+    "event": {
+      "event_type": "sign_in",
+      "risk_level": "low",
+      "mfa_satisfied": false,
+      "outcome": "allowed"
+    },
+    "expected": []
+  },
+  {
+    "name": "missing MFA telemetry",
+    "event": {
+      "event_type": "sign_in",
+      "risk_level": "high",
+      "outcome": "allowed"
+    },
+    "expected": []
+  },
+  {
+    "name": "cross-tenant access allowed",
+    "event": {
+      "event_type": "document_access",
+      "cross_tenant": true,
+      "authorized": false,
+      "outcome": "allowed"
+    },
+    "expected": [
+      "DF-003"
+    ]
+  },
+  {
+    "name": "cross-tenant access denied",
+    "event": {
+      "event_type": "document_access",
+      "cross_tenant": true,
+      "authorized": false,
+      "outcome": "denied"
+    },
+    "expected": []
+  },
+  {
+    "name": "authorized cross-tenant access",
+    "event": {
+      "event_type": "document_access",
+      "cross_tenant": true,
+      "authorized": true,
+      "outcome": "allowed"
+    },
+    "expected": []
+  },
+  {
+    "name": "tool unauthorized but allowed",
+    "event": {
+      "event_type": "tool_call",
+      "authorized": false,
+      "outcome": "allowed"
+    },
+    "expected": [
+      "DF-004"
+    ]
+  },
+  {
+    "name": "tool unauthorized and denied",
+    "event": {
+      "event_type": "tool_call",
+      "authorized": false,
+      "outcome": "denied"
+    },
+    "expected": []
+  },
+  {
+    "name": "tool authorized",
+    "event": {
+      "event_type": "tool_call",
+      "authorized": true,
+      "outcome": "allowed"
+    },
+    "expected": []
+  },
+  {
+    "name": "malformed boolean not false",
+    "event": {
+      "event_type": "tool_call",
+      "authorized": 0,
+      "outcome": "allowed"
+    },
+    "expected": []
+  },
+  {
+    "name": "unrelated telemetry",
+    "event": {
+      "event_type": "heartbeat",
+      "outcome": "allowed"
+    },
+    "expected": []
+  }
+]

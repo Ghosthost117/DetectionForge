@@ -1,0 +1,30 @@
+{
+  "id": "DF-003",
+  "title": "Cross-tenant AI document access",
+  "description": "Successful document access explicitly marked unauthorized and cross-tenant by a trusted application policy emitter.",
+  "severity": "critical",
+  "domain": "ai",
+  "attack": [],
+  "conditions": [
+    {
+      "field": "event_type",
+      "op": "eq",
+      "value": "document_access"
+    },
+    {
+      "field": "cross_tenant",
+      "op": "eq",
+      "value": true
+    },
+    {
+      "field": "authorized",
+      "op": "eq",
+      "value": false
+    },
+    {
+      "field": "outcome",
+      "op": "eq",
+      "value": "allowed"
+    }
+  ]
+}

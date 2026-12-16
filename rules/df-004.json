@@ -1,0 +1,25 @@
+{
+  "id": "DF-004",
+  "title": "Unauthorized AI tool execution",
+  "description": "An agent tool invocation explicitly marked unauthorized but allowed by the application.",
+  "severity": "high",
+  "domain": "ai",
+  "attack": [],
+  "conditions": [
+    {
+      "field": "event_type",
+      "op": "eq",
+      "value": "tool_call"
+    },
+    {
+      "field": "authorized",
+      "op": "eq",
+      "value": false
+    },
+    {
+      "field": "outcome",
+      "op": "eq",
+      "value": "allowed"
+    }
+  ]
+}

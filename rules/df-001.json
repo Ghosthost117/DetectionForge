@@ -1,0 +1,35 @@
+{
+  "id": "DF-001",
+  "title": "External inbox forwarding",
+  "description": "Successful creation or update of an inbox forwarding rule to an external destination. Verify approved business forwarding.",
+  "severity": "medium",
+  "domain": "enterprise",
+  "attack": [
+    "T1114.003"
+  ],
+  "conditions": [
+    {
+      "field": "event_type",
+      "op": "eq",
+      "value": "mail_rule"
+    },
+    {
+      "field": "operation",
+      "op": "in",
+      "value": [
+        "create",
+        "update"
+      ]
+    },
+    {
+      "field": "outcome",
+      "op": "eq",
+      "value": "allowed"
+    },
+    {
+      "field": "external_destination",
+      "op": "eq",
+      "value": true
+    }
+  ]
+}

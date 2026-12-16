@@ -1,0 +1,30 @@
+{
+  "id": "DF-002",
+  "title": "Risky sign-in without satisfied MFA",
+  "description": "Successful high-risk sign-in with an explicit unsatisfied MFA signal. Verify conditional access and authentication context.",
+  "severity": "high",
+  "domain": "enterprise",
+  "attack": [],
+  "conditions": [
+    {
+      "field": "event_type",
+      "op": "eq",
+      "value": "sign_in"
+    },
+    {
+      "field": "risk_level",
+      "op": "eq",
+      "value": "high"
+    },
+    {
+      "field": "mfa_satisfied",
+      "op": "eq",
+      "value": false
+    },
+    {
+      "field": "outcome",
+      "op": "eq",
+      "value": "allowed"
+    }
+  ]
+}
