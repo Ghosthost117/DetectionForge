@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import base64
+from copy import deepcopy
 from dataclasses import dataclass
 import json
 import os
@@ -9,10 +10,11 @@ from pathlib import Path
 import subprocess
 import tempfile
 from urllib.error import HTTPError, URLError
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit, unquote
 from urllib.request import Request, build_opener, HTTPRedirectHandler
 
-from .microsoft import ForgeError, Rule, payload, duration
+from .microsoft import ForgeError, Rule, payload, duration, target_fingerprint
+from .onboarding import evaluate
 
 ARM = "https://management.azure.com"
 GRAPH = "https://graph.microsoft.com"
@@ -91,8 +93,8 @@ def arm_workspace(target):
 def rule_url(target, rule: Rule) -> str:
     if rule.platform == "sentinel":
         return (arm_workspace(target) + f"/providers/Microsoft.SecurityInsights/alertRules/"
-                f"{rule.id}?api-version={SENTINEL_API}")
-    return f"{GRAPH_RULES}/{rule.id}"
+                f"{quote(rule.remote_id, safe='')}?api-version={SENTINEL_API}")
+    return f"{GRAPH_RULES}/{quote(rule.remote_id, safe='')}"
 
 
 def same(desired, current):
@@ -134,7 +136,7 @@ class Change:
     changes: list[str]
 
     def summary(self):
-        return {"id": self.rule.id, "rule": self.rule.slug, "platform": self.rule.platform,
+        return {"id": self.rule.id, "remote_id": self.rule.remote_id, "rule": self.rule.slug, "platform": self.rule.platform,
                 "action": self.action, "enabled": self.rule.enabled, "changed_fields": self.changes}
 
 
@@ -160,25 +162,83 @@ class Client:
             if not isinstance(actual, str) or actual.lower() != self.target["workspace_id"]:
                 raise ForgeError("Workspace ID does not match the target ARM workspace")
 
+    def inventory(self, max_pages=1000):
+        """Read all rule pages, rejecting redirects, cross-tenant paths and loops."""
+        self.verify_workspace()
+        if self.target["platform"] == "sentinel":
+            base = arm_workspace(self.target) + "/providers/Microsoft.SecurityInsights/alertRules"
+            url, resource, next_key = base + "?api-version=" + SENTINEL_API, ARM, "nextLink"
+        else:
+            base = url = GRAPH_RULES
+            resource, next_key = GRAPH, "@odata.nextLink"
+        expected = urlsplit(base)
+        seen, items = set(), []
+        for _ in range(max_pages):
+            actual = urlsplit(url)
+            if (actual.scheme != "https" or actual.netloc.lower() != expected.netloc.lower()
+                or actual.fragment or unquote(actual.path).lower() != unquote(expected.path).lower()
+                or url in seen):
+                raise ForgeError("Unexpected or repeated inventory pagination link")
+            seen.add(url)
+            page = self.call("GET", url, resource)
+            values = page.get("value")
+            if not isinstance(values, list) or any(not isinstance(v, dict) for v in values):
+                raise ForgeError("Invalid rule inventory response")
+            items.extend(values)
+            if len(items) > 50000:
+                raise ForgeError("Inventory exceeds 50,000 rules")
+            url = page.get(next_key)
+            if not url:
+                return items
+            if not isinstance(url, str):
+                raise ForgeError("Invalid inventory pagination link")
+        raise ForgeError("Inventory page limit reached; no partial import")
+
     def plan(self, rules: list[Rule]) -> list[Change]:
         self.verify_workspace()
         changes = []
         for rule in rules:
+            if rule.origin and rule.origin["target_fingerprint"] != target_fingerprint(self.target):
+                raise ForgeError(f"{rule.slug}: imported rule is bound to another target")
             url = rule_url(self.target, rule)
             resource = ARM if rule.platform == "sentinel" else GRAPH
             desired = payload(rule)
             current = self.call("GET", url, resource, allow_missing=True)
             if current is None:
+                if rule.origin:
+                    raise ForgeError(f"{rule.slug}: imported remote rule no longer exists; refusing duplicate creation")
                 changes.append(Change(rule, url, "create", desired, None, list(desired)))
                 continue
             properties = current.get("properties", {}) if rule.platform == "sentinel" else current
             if rule.marker not in (properties.get("description") or "").splitlines():
-                raise ForgeError(f"{rule.slug}: matching ID belongs to an unmanaged rule. Refusing adoption.")
+                if not rule.origin:
+                    raise ForgeError(f"{rule.slug}: matching ID belongs to an unmanaged rule. Refusing adoption.")
+                try:
+                    manifest, query, _ = evaluate(current, self.target)
+                except ForgeError as exc:
+                    raise ForgeError(f"{rule.slug}: remote rule no longer safely convertible: {exc}") from exc
+                if manifest != rule.manifest or query != rule.query:
+                    raise ForgeError(f"{rule.slug}: source or local candidate changed; re-import before adoption")
+                changes.append(Change(rule, url, "adopt", desired, current, ["description / ownership marker"]))
+                continue
             if rule.platform == "sentinel" and current.get("kind") != "Scheduled":
                 raise ForgeError(f"{rule.slug}: existing Sentinel rule is not Scheduled")
             if rule.platform == "xdr" and nonempty(current.get("detectionAction", {}).get("automatedActions")):
                 raise ForgeError(f"{rule.slug}: existing XDR rule has response actions; refusing update")
             diffs = changed_fields(desired, current)
+            if diffs and rule.origin:
+                # A portal edit might add settings outside the portable model.
+                # Re-check representability before updating an adopted rule.
+                unmarked = deepcopy(current)
+                props = unmarked.get("properties", {}) if rule.platform == "sentinel" else unmarked
+                props["description"] = "\n".join(line for line in props.get("description", "").splitlines()
+                                                  if line != rule.marker)
+                if rule.platform == "sentinel":
+                    unmarked.setdefault("name", rule.remote_id)
+                try:
+                    evaluate(unmarked, self.target)
+                except ForgeError as exc:
+                    raise ForgeError(f"{rule.slug}: adopted rule has unsupported remote configuration; refusing update: {exc}") from exc
             changes.append(Change(rule, url, "update" if diffs else "unchanged",
                                   desired, current, diffs))
         return changes
@@ -210,13 +270,15 @@ class Client:
         if missing:
             raise ForgeError(f"{rule.slug}: live query output missing {', '.join(sorted(missing))}")
 
-    def apply(self, changes: list[Change], *, allow_enable: bool, backup_dir: Path) -> list[dict]:
+    def apply(self, changes: list[Change], *, allow_enable: bool, backup_dir: Path, allow_adopt: bool = False) -> list[dict]:
         pending = [c for c in changes if c.action != "unchanged"]
+        if any(c.action == "adopt" for c in pending) and not allow_adopt:
+            raise ForgeError("First-time adoption requires explicit --allow-adopt")
         if any(c.rule.enabled for c in pending) and not allow_enable:
             raise ForgeError("An enabled rule is in the change set; use --allow-enable after review")
         # Validate the whole change set before the first write.
         for c in pending:
-            if c.action == "update" and c.rule.platform == "sentinel" and not c.current.get("etag"):
+            if c.action in ("update", "adopt") and c.rule.platform == "sentinel" and not c.current.get("etag"):
                 raise ForgeError(f"{c.rule.slug}: Sentinel update missing ETag; stop and investigate")
             self.smoke(c.rule)
         if not pending:
@@ -251,6 +313,9 @@ class Client:
             else:
                 method, url = "PATCH", c.url
                 body.pop("id")
+                if c.action == "adopt":
+                    # Preserve all behavior on the first write: only stamp metadata.
+                    body = {"description": body["description"]}
             try:
                 result = self.call(method, url, resource, body, headers=headers)
                 # Confirm known resource identity and a matching managed projection.

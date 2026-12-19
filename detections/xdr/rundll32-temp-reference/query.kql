@@ -1,0 +1,4 @@
+DeviceProcessEvents
+| where FileName =~ "rundll32.exe"
+| where ProcessCommandLine contains @"\AppData\Local\Temp\" or ProcessCommandLine contains @"\Windows\Temp\"
+| project Timestamp, ReportId, DeviceId, DeviceName, ProcessCommandLine, InitiatingProcessFileName

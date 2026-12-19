@@ -1,0 +1,16 @@
+id: 8ba53cd9-d099-5d06-9633-5be515999e7f
+platform: xdr
+name: Regsvr32 command references remote content
+description: Review regsvr32 processes whose command line references HTTP(S). This is suspicious behavior, not proof
+  of compromise.
+severity: medium
+enabled: false
+frequency_minutes: 60
+entities:
+- type: device
+  column: DeviceId
+attack:
+- tactic: DefenseEvasion
+  techniques:
+  - T1218.010
+response: Review related activity and confirm whether the behavior was authorized.

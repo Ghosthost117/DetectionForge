@@ -1,0 +1,48 @@
+table: DeviceNetworkEvents
+columns:
+  Timestamp: datetime
+  ReportId: long
+  DeviceId: string
+  DeviceName: string
+  ActionType: string
+  RemotePort: int
+  RemoteIP: string
+  RemoteIPType: string
+  InitiatingProcessFileName: string
+cases:
+- name: public RDP
+  expected: 1
+  rows:
+  - Timestamp: '2026-01-15T12:00:00Z'
+    ReportId: 1
+    DeviceId: lab-device-001
+    DeviceName: lab-host
+    ActionType: ConnectionSuccess
+    RemotePort: 3389
+    RemoteIP: 198.51.100.20
+    RemoteIPType: Public
+    InitiatingProcessFileName: mstsc.exe
+- name: private RDP
+  expected: 0
+  rows:
+  - Timestamp: '2026-01-15T12:00:00Z'
+    ReportId: 1
+    DeviceId: lab-device-001
+    DeviceName: lab-host
+    ActionType: ConnectionSuccess
+    RemotePort: 3389
+    RemoteIP: 198.51.100.20
+    RemoteIPType: Private
+    InitiatingProcessFileName: mstsc.exe
+- name: different port
+  expected: 0
+  rows:
+  - Timestamp: '2026-01-15T12:00:00Z'
+    ReportId: 1
+    DeviceId: lab-device-001
+    DeviceName: lab-host
+    ActionType: ConnectionSuccess
+    RemotePort: 443
+    RemoteIP: 198.51.100.20
+    RemoteIPType: Public
+    InitiatingProcessFileName: mstsc.exe

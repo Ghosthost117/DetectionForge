@@ -1,0 +1,15 @@
+id: 9827df70-36fd-5c30-ac9e-8e7d9a26bc5e
+platform: sentinel
+name: Network security group rule changed
+description: Successful NSG security rule write. Review whether the new rule expands inbound access; this signal
+  alone does not prove public exposure.
+severity: medium
+enabled: false
+frequency_minutes: 60
+entities:
+- type: ip
+  column: CallerIpAddress
+attack: []
+response: Review related activity and confirm whether the behavior was authorized.
+lookback_minutes: 60
+threshold: 0

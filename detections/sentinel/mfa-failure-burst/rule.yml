@@ -1,0 +1,18 @@
+id: 2e8b4e5d-00d9-5615-ad50-f1cadae6f6fa
+platform: sentinel
+name: Burst of MFA-related sign-in failures
+description: Five or more sign-in failures with Entra error 500121 for one identity. This does not prove a user
+  denied a push.
+severity: medium
+enabled: false
+frequency_minutes: 15
+entities:
+- type: account
+  column: UserId
+attack:
+- tactic: CredentialAccess
+  techniques:
+  - T1621
+response: Review related activity and confirm whether the behavior was authorized.
+lookback_minutes: 15
+threshold: 0

@@ -1,0 +1,37 @@
+table: SigninLogs
+columns:
+  TimeGenerated: datetime
+  ResultType: string
+  IPAddress: string
+  UserId: string
+  RiskLevelDuringSignIn: string
+  ClientAppUsed: string
+  UserPrincipalName: string
+cases:
+- name: suspicious example
+  expected: 1
+  rows:
+  - &id001
+    TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50057'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+- name: benign example
+  expected: 0
+  rows:
+  - &id002
+    TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50126'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+- name: mixed events
+  expected: 1
+  rows:
+  - *id001
+  - *id002

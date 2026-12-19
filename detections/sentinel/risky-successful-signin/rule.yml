@@ -1,0 +1,18 @@
+id: 1f554ada-bd4a-532a-a023-7ca986e71d28
+platform: sentinel
+name: High-risk successful Entra sign-in
+description: Successful sign-ins marked high risk by Entra ID Protection; investigate context before concluding
+  compromise.
+severity: high
+enabled: false
+frequency_minutes: 15
+entities:
+- type: account
+  column: UserId
+attack:
+- tactic: InitialAccess
+  techniques:
+  - T1078
+response: Review related activity and confirm whether the behavior was authorized.
+lookback_minutes: 15
+threshold: 0

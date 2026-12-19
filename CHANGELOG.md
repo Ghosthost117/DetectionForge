@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.0-preview — Onboarding and testing
+
+- Read-only Sentinel and XDR rule inventory, validated pagination, full JSON snapshots and Markdown/JSON import review reports.
+- Safe conversion of the supported native schema; explicit local staging and destination-bound adoption without duplicate creation. Unsupported settings are preserved for review.
+- Operator commands: doctor, catalog/list, plan and test.
+- 16 disabled Microsoft sample rules (8 per platform), 54 synthetic KQL test scenarios, editable fixture scaffolds and opt-in live replay.
+- Expanded unit tests including a simulated 200-rule import. Fixed CI dependency installation and added fixture/import gates.
+- Actual tenant acceptance and real KQL execution remain outstanding.
+
 ## 0.2.0-preview — Microsoft detection-as-code
 
 - New `forge` CLI: scaffold, validate, compile, compare, and explicitly deploy Microsoft detection rules.

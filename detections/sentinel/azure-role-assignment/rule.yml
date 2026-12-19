@@ -1,0 +1,17 @@
+id: dadc2546-2639-5e4a-aab3-df92896b9b04
+platform: sentinel
+name: Azure RBAC role assignment created
+description: Successful Azure role assignment write; review the scope, assigned principal and change ticket.
+severity: high
+enabled: false
+frequency_minutes: 15
+entities:
+- type: ip
+  column: CallerIpAddress
+attack:
+- tactic: PrivilegeEscalation
+  techniques:
+  - T1098.003
+response: Review related activity and confirm whether the behavior was authorized.
+lookback_minutes: 15
+threshold: 0

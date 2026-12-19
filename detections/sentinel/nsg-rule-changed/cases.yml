@@ -1,0 +1,34 @@
+table: AzureActivity
+columns:
+  TimeGenerated: datetime
+  OperationNameValue: string
+  ActivityStatusValue: string
+  CallerIpAddress: string
+  Caller: string
+  ResourceId: string
+cases:
+- name: suspicious example
+  expected: 1
+  rows:
+  - &id001
+    TimeGenerated: '2026-01-15T12:00:00Z'
+    OperationNameValue: MICROSOFT.NETWORK/NETWORKSECURITYGROUPS/SECURITYRULES/WRITE
+    ActivityStatusValue: Success
+    CallerIpAddress: 192.0.2.10
+    Caller: lab@example.invalid
+    ResourceId: /subscriptions/demo/resourceGroups/lab
+- name: benign example
+  expected: 0
+  rows:
+  - &id002
+    TimeGenerated: '2026-01-15T12:00:00Z'
+    OperationNameValue: MICROSOFT.AUTHORIZATION/ROLEASSIGNMENTS/WRITE
+    ActivityStatusValue: Success
+    CallerIpAddress: 192.0.2.10
+    Caller: lab@example.invalid
+    ResourceId: /subscriptions/demo/resourceGroups/lab
+- name: mixed events
+  expected: 1
+  rows:
+  - *id001
+  - *id002

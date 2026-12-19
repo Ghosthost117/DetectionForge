@@ -1,0 +1,4 @@
+DeviceProcessEvents
+| where FileName in~ ("powershell.exe", "pwsh.exe")
+| where ProcessCommandLine contains " -encodedcommand " or ProcessCommandLine contains " -enc "
+| project Timestamp, ReportId, DeviceId, DeviceName, ProcessCommandLine, InitiatingProcessFileName

@@ -1,0 +1,51 @@
+table: DeviceProcessEvents
+columns:
+  Timestamp: datetime
+  ReportId: long
+  DeviceId: string
+  DeviceName: string
+  FileName: string
+  ProcessCommandLine: string
+  InitiatingProcessFileName: string
+  FolderPath: string
+cases:
+- name: suspicious example
+  expected: 1
+  rows:
+  - &id001
+    Timestamp: '2026-01-15T12:00:00Z'
+    ReportId: 1
+    DeviceId: lab-device-001
+    DeviceName: lab-host
+    FileName: powershell.exe
+    ProcessCommandLine: powershell.exe -EncodedCommand EXAMPLE
+    InitiatingProcessFileName: explorer.exe
+    FolderPath: C:\Windows\System32
+- name: benign example
+  expected: 0
+  rows:
+  - &id002
+    Timestamp: '2026-01-15T12:00:00Z'
+    ReportId: 1
+    DeviceId: lab-device-001
+    DeviceName: lab-host
+    FileName: powershell.exe
+    ProcessCommandLine: powershell.exe -NoProfile
+    InitiatingProcessFileName: explorer.exe
+    FolderPath: C:\Windows\System32
+- name: mixed events
+  expected: 1
+  rows:
+  - *id001
+  - *id002
+- name: short flag
+  expected: 1
+  rows:
+  - Timestamp: '2026-01-15T12:00:00Z'
+    ReportId: 1
+    DeviceId: lab-device-001
+    DeviceName: lab-host
+    FileName: pwsh.exe
+    ProcessCommandLine: pwsh.exe -enc EXAMPLE
+    InitiatingProcessFileName: explorer.exe
+    FolderPath: C:\Windows\System32

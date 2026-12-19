@@ -65,6 +65,8 @@ GitHub's OIDC exchange uses the Entra workload identity and doesn't require long
 
 Only trusted reviewed code may run with these cloud permissions. PR CI is credential-free. Do not let untrusted authors edit credentialed workflows or KQL deployed with privileged identities.
 
+See [onboarding](onboarding.md) for the read-only list/import and explicit adoption flow. The deployment workflow also offers optional rule, adopt_only and allow_adopt inputs.
+
 ## Verification and recovery
 
 1. Run an online plan; it should report create/update/unchanged, not claim live deployment.
@@ -73,7 +75,7 @@ Only trusted reviewed code may run with these cloud permissions. PR CI is creden
 4. If a write fails or API normalization produces a mismatch, re-run an online plan and inspect the portal. Prior writes may already have succeeded. The previous rule snapshots under `forge-out/backups/` are for **manual** recovery only. They may contain sensitive rule definitions; restrict access and retention.
 5. After review and approval, intentionally set enabled to true and use the explicit enable guard.
 
-Removing a file never deletes a cloud rule. Existing portal rules are not automatically adopted. Never create duplicates of existing production rules; import/adoption is planned for a later release. External portal edits to unmanaged settings and simultaneous changes by other clients are not fully protected; for preview usage, keep rules exclusively managed by Forge and serialize changes. Sentinel uses an ETag for updates; Graph updates have no guaranteed transactional compare-and-swap in Forge.
+Removing a file never deletes a cloud rule. Existing portal rules are not automatically adopted. Use the read-only importer and explicit compatible-rule onboarding flow in [onboarding](onboarding.md). Never create duplicates of existing production rules. External portal edits to unmanaged settings and simultaneous changes by other clients are not fully protected; for preview usage, keep rules exclusively managed by Forge and serialize changes. Sentinel uses an ETag for updates; Graph updates have no guaranteed transactional compare-and-swap in Forge.
 
 ## Microsoft documentation
 

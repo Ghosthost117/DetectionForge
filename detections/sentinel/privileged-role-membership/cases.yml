@@ -1,0 +1,46 @@
+table: AuditLogs
+columns:
+  TimeGenerated: datetime
+  OperationName: string
+  Result: string
+  InitiatedBy: dynamic
+  TargetResources: dynamic
+cases:
+- name: suspicious example
+  expected: 1
+  rows:
+  - &id001
+    TimeGenerated: '2026-01-15T12:00:00Z'
+    OperationName: Add member to role
+    Result: success
+    InitiatedBy:
+      user:
+        id: 11111111-2222-3333-4444-555555555555
+    TargetResources:
+    - displayName: Synthetic Lab Role
+- name: benign example
+  expected: 0
+  rows:
+  - &id002
+    TimeGenerated: '2026-01-15T12:00:00Z'
+    OperationName: Add member to role
+    Result: failure
+    InitiatedBy:
+      user:
+        id: 11111111-2222-3333-4444-555555555555
+    TargetResources:
+    - displayName: Synthetic Lab Role
+- name: mixed events
+  expected: 1
+  rows:
+  - *id001
+  - *id002
+- name: missing actor is excluded
+  expected: 0
+  rows:
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    OperationName: Add member to role
+    Result: success
+    InitiatedBy: {}
+    TargetResources:
+    - displayName: Synthetic Lab Role

@@ -1,0 +1,16 @@
+id: ef6635c0-805f-5b51-8610-807d1bf059f5
+platform: xdr
+name: Rundll32 references a temporary directory
+description: Review rundll32 command lines referring to common temporary directories. Investigate signed/approved
+  software installs before triage.
+severity: medium
+enabled: false
+frequency_minutes: 60
+entities:
+- type: device
+  column: DeviceId
+attack:
+- tactic: DefenseEvasion
+  techniques:
+  - T1218.011
+response: Review related activity and confirm whether the behavior was authorized.

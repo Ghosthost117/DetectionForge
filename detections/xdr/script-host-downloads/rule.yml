@@ -1,0 +1,15 @@
+id: 26eeb1f8-a6f7-5966-97fa-db1fb7dd9ec7
+platform: xdr
+name: Windows script host references Downloads
+description: Review WScript/CScript launched with a file path in Downloads. User-authorized scripts may match.
+severity: medium
+enabled: false
+frequency_minutes: 60
+entities:
+- type: device
+  column: DeviceId
+attack:
+- tactic: Execution
+  techniques:
+  - T1059
+response: Review related activity and confirm whether the behavior was authorized.

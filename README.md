@@ -1,174 +1,175 @@
 # DetectionForge
 
-**Microsoft Sentinel & Defender XDR detection as code. Easy as 1-2-3.**
+**Detection as code for Microsoft Sentinel & Defender XDR. Easy as 1-2-3.**
 
-[![DetectionForge CI](https://github.com/Ghosthost117/DetectionForge/actions/workflows/ci.yml/badge.svg)](https://github.com/Ghosthost117/DetectionForge/actions/workflows/ci.yml) [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/) ![Release](https://img.shields.io/badge/release-v0.2.0--preview-orange)
+[![DetectionForge CI](https://github.com/Ghosthost117/DetectionForge/actions/workflows/ci.yml/badge.svg)](https://github.com/Ghosthost117/DetectionForge/actions/workflows/ci.yml) [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/) ![Release](https://img.shields.io/badge/release-v0.3.0--preview-orange)
 
-Stop maintaining detections through portal-only changes. Write native KQL, validate detection metadata, review changes in GitHub, then deploy the same versioned rule to a controlled Microsoft security environment.
+Bring existing detection rules into version control, write native KQL, test changes, and review deployments. DetectionForge gives Microsoft SOC teams a lightweight engineering workflow without replacing KQL or inventing a proprietary rule language.
 
-| 1 — Author | 2 — Validate | 3 — Deploy |
+| 1 — Author or import | 2 — Validate | 3 — Review and deploy |
 | --- | --- | --- |
-| `forge new` | `forge check` | `forge deploy` |
-| KQL + a small YAML file | Local validation and optional cloud smoke checks | Dry-run first; explicit approval for writes |
+| `forge new` or `forge import` | `forge check`, `forge test` | `forge plan`, `forge deploy` |
 
-> **Preview release.** Offline behavior and mocked cloud API contracts are tested. Live Microsoft tenant compatibility has not yet been validated; use a disposable lab first. Starter rules are disabled and require tuning.
+**Preview:** 16 disabled Microsoft starter detections, 54 synthetic positive/negative scenarios, and the original offline regression engine. The cloud adapters and onboarding flow are tested with mocks, not a live tenant. Never deploy this preview directly into production.
 
-## Try in three commands
+## Quick start — no Azure subscription needed
 
-Fork or clone this repository, open its root, and install once using Python 3.11+:
+Clone/fork this repository, use Python 3.11+, and install from the repository root:
 
 ```bash
 python -m pip install -e .
+forge doctor
+forge catalog
+forge check
+forge test --require-fixtures
 ```
 
-Then:
+Create a detection:
 
 ```bash
-# 1. Create a rule
+# 1. Scaffold an editable KQL, YAML and fixture example
 forge new sentinel suspicious-sign-in
 
-# 2. Edit its query.kql and rule.yml, then validate
+# Edit the generated files in detections/sentinel/suspicious-sign-in/
+
+# 2. Validate
 forge check
+forge test --platform sentinel --rule suspicious-sign-in
 
-# 3. Compile a deployment plan without Azure access
-forge deploy --target sentinel-lab --rule suspicious-sign-in --json
+# 3. Preview the native API payload; no connection or writes
+forge plan --target sentinel-lab --rule suspicious-sign-in --json
 ```
 
-Have an existing query? Copy its KQL while scaffolding metadata: `forge new sentinel my-rule --query existing.kql`. Review the generated schedule and entity mapping. This does not adopt an existing deployed cloud rule.
+Use `forge new xdr my-detection` for XDR. Already have KQL? Use `forge new sentinel my-rule --query existing.kql` and add matching fixtures. In an empty project, `forge init` creates two editable sample rules, their tests and placeholder targets.
 
-For Defender XDR, use `forge new xdr my-custom-detection` and deploy to `xdr-lab`. In an empty directory, `forge init` scaffolds target placeholders and two disabled starting rules.
+## Import your existing detections
 
-Example terminal output (local; not a live deployment):
+**Read-only import is always the first step.**
 
-```text
-PASS sentinel/failed-sign-ins
-PASS sentinel/privileged-role-membership
-PASS xdr/mshta-remote-content
-PASS xdr/office-spawns-shell
-4 rules passed. Static lint only; KQL has not been executed.
+Try with the included fictional API responses:
+
+```bash
+forge import sentinel --from-file fixtures/import/sentinel.json
+forge import xdr --from-file fixtures/import/xdr.json
 ```
 
-## What a detection looks like
+For a real tenant, configure the target in `forge.yml` and authenticate a read-only identity (see [setup](docs/microsoft-setup.md)):
 
-Every rule lives in its own folder. No custom query DSL, ARM template hand-editing or Graph request-body authoring.
+```bash
+forge import sentinel
+forge import xdr
+```
+
+A single configured target for each platform is selected automatically; use `--target sentinel-lab` if multiple are configured.
+
+DetectionForge reads all rule pages, writes each original API object to a private snapshot, and creates an inventory with three outcomes:
+- **candidate** — can be converted into our supported YAML/KQL schema.
+- **review** — unsupported settings, schema or rule type; full snapshot preserved.
+- **already-managed** — existing DetectionForge ownership marker; snapshot preserved.
+
+Every raw API object is retained, even when conversion is not possible. Imported rules never automatically appear in the deployable tree or change their active state.
+
+Review the generated `inventory.md` and `inventory.json` in the printed import directory. Stage a reviewed candidate into version control:
+
+```bash
+forge onboard sentinel --from forge-out/imports/<import-directory> --all
+forge check
+forge plan --target sentinel-lab --online --adopt-only
+```
+
+`onboard` only copies local YAML/KQL. The source target and native ID remain bound to the rule. Compatible candidates can be explicitly adopted after reviewing an online plan; unsupported rules remain export-only. See [onboarding guide](docs/onboarding.md) for supported configurations and safeguards.
+
+## Rules and tests
+
+| Platform | Rule | Focus |
+| --- | --- | --- |
+| Sentinel | failed-sign-ins | Repeated failed sign-ins by IP |
+| Sentinel | privileged-role-membership | Entra directory role membership addition |
+| Sentinel | risky-successful-signin | High-risk successful sign-in |
+| Sentinel | mfa-failure-burst | Repeated MFA-related failures |
+| Sentinel | legacy-auth-success | Successful legacy client sign-in |
+| Sentinel | disabled-account-attempt | Attempt against disabled account |
+| Sentinel | azure-role-assignment | Azure RBAC assignment write |
+| Sentinel | nsg-rule-changed | Network security group rule change |
+| XDR | mshta-remote-content | MSHTA remote content reference |
+| XDR | office-spawns-shell | Office child interpreter |
+| XDR | powershell-encoded | PowerShell encoded-command flag |
+| XDR | certutil-url | Certutil URL reference |
+| XDR | regsvr32-url | Regsvr32 URL reference |
+| XDR | rundll32-temp-reference | Rundll32 temporary directory reference |
+| XDR | script-host-downloads | Script host references Downloads |
+| XDR | rdp-public-destination | Successful RDP port connection to public-classified IP |
+
+Every starter ships with `rule.yml`, `query.kql`, and `cases.yml`. These are detection hypotheses for review, not proven malicious activity. They require the relevant connector, license, schema, and tuning.
 
 ```text
 detections/
   sentinel/
     failed-sign-ins/
-      rule.yml        # identity, title, schedule, entities, ATT&CK, triage
-      query.kql       # the actual KQL
+      rule.yml     # metadata, schedule, entities, triage
+      query.kql    # native production KQL
+      cases.yml    # synthetic input rows + expected result counts
   xdr/
     mshta-remote-content/
       rule.yml
       query.kql
-forge.yml             # explicit named tenant/workspace targets
+      cases.yml
+forge.yml          # named targets (placeholder IDs in public repo)
 ```
-
-A Sentinel rule uses ordinary KQL:
-
-```kusto
-SigninLogs
-| where ResultType != "0"
-| summarize FailedAttempts=count(), LastSeen=max(TimeGenerated) by IPAddress
-| where FailedAttempts >= 10
-| project TimeGenerated=LastSeen, IPAddress, FailedAttempts
-```
-
-Its YAML provides metadata. `forge new` generates the UUID and all required fields for you, including an initially disabled state. See the [working manifest](detections/sentinel/failed-sign-ins/rule.yml). Keep its UUID immutable for subsequent deployments.
-
-## Connect your tenant once
-
-Edit the relevant named target in `forge.yml`. Sentinel requires the tenant, subscription, resource group, workspace name and Log Analytics workspace GUID. XDR requires the tenant GUID. Never put tokens or client secrets in this file.
-
-Authenticate a dedicated lab identity, for example an Azure CLI session or an Entra workload identity with the correct permissions. The [setup guide](docs/microsoft-setup.md) explains identity, scope, GitHub OIDC and the permission differences between platforms.
 
 ```bash
-# Optional live KQL smoke check; verifies the output schema in the lab
-forge check --target sentinel-lab --live
+# Local fixture validation and native datatable query compilation (no KQL execution)
+forge test --require-fixtures
 
-# Remote diff, no rule writes
-forge deploy --target sentinel-lab --online
+# Live synthetic scenario execution using the lab's KQL service (read-only)
+forge test --target sentinel-lab --live --rule failed-sign-ins
 
-# Explicitly create or update disabled rules after a live query schema check
-forge deploy --target sentinel-lab --apply --confirm sentinel-lab
+# Real telemetry schema smoke check, different from synthetic behavioral tests
+forge check --target sentinel-lab --live --rule failed-sign-ins
 ```
 
-To enable a rule, review its KQL and telemetry, set `enabled: true` in YAML, review a new plan, and explicitly add `--allow-enable` at apply time. This is never done automatically. You can select an individual rule with `--rule failed-sign-ins`.
+Only the live fixture command executes native KQL and compares actual counts to expected. The local CI fixture gate checks structure, fixture coverage and generated queries, not detection effectiveness. More details in [testing](docs/testing.md).
 
-```mermaid
-flowchart LR
-  A[Native KQL + YAML] --> B[Pull request]
-  B --> C[Offline validation and tests]
-  C --> D[Named lab target]
-  D --> E[Online diff]
-  E --> F[Live query schema check]
-  F --> G[Approved apply]
-  G --> H[Sentinel ARM API]
-  G --> I[Defender XDR Microsoft Graph]
-```
+## Connect and deploy
 
-## Supported capabilities
-
-| | Sentinel | Defender XDR |
-| --- | --- | --- |
-| Native query | KQL | Advanced hunting KQL |
-| Detection type | Scheduled analytics rule | Scheduled custom detection |
-| Rule schema | YAML + KQL | YAML + KQL |
-| Entity mappings | Account, IP, host | Device, account, mailbox |
-| Offline plan | Yes | Yes |
-| Remote diff | ARM | Graph v1.0 |
-| Live query smoke check | Log Analytics | Graph hunting |
-| Create/update | ARM 2025-09-01 | Graph v1.0 |
-| Automatic deletions or response actions | No | No |
-
-Static validation detects missing fields, malformed metadata, duplicate UUIDs, invalid schedules and missing references to required columns. Live schema checks execute the KQL with a bounded returned result and verify returned columns. Neither proves detection accuracy, confirms the original event's timestamp/ReportId pairing, nor guarantees acceptable alert volume.
-
-## Starter detections
-
-All are disabled. Tune in a lab and confirm data sources before using these as security controls.
-
-| Platform | Detection | ATT&CK |
-| --- | --- | --- |
-| Sentinel | Repeated failed Entra sign-ins by IP | T1110 |
-| Sentinel | Entra directory role membership added | T1098.003 |
-| XDR | MSHTA references remote content | T1218.005 |
-| XDR | Office application launches an interpreter | T1059 |
-
-## GitHub integration
-
-- **Pull requests:** the CI workflow validates all Microsoft rules, produces offline deployment-plan artifacts and runs the preserved regression suite. No tenant credentials are needed.
-- **Deployment:** a separate manual workflow reads the target from a protected GitHub environment. It defaults to a remote plan, checks the live schema before writes, and requires a separate enable flag.
-- **Recovery:** previous managed-rule objects are saved under the ignored `forge-out/backups/` directory before applying changes. The manual CI workflow retains these snapshots for seven days.
-
-Configure environment approvals and branch protection in your own repository; YAML alone cannot enforce organization approval rules.
-
-## Guardrails
-
-- Offline by default; no Microsoft token or write access needed.
-- Stable rule IDs and ownership markers prevent overwriting unrelated rules.
-- Explicit named target + tenant check, live workspace verification for Sentinel.
-- Refuse XDR rules with existing response automation; no response actions created.
-- Remote recheck before each write; ETag supplied for Sentinel updates.
-- Preflight every pending rule before writing; no retries or automatic deletes.
-- No raw hunting/log records are printed or persisted.
-- No automatic rollback or transaction across rules; inspect snapshots and remote state if any write fails.
-
-## Testing
+Edit the target IDs in `forge.yml` in a private deployment repository, or create named additional targets. Authenticate a dedicated lab identity using Azure CLI or a properly configured Graph/ARM access token. See the [Microsoft setup guide](docs/microsoft-setup.md).
 
 ```bash
-python -m unittest discover -s tests -t . -v
-python -m detectionforge test
-forge check
+# Read remote desired vs actual state (no rule writes)
+forge plan --target sentinel-lab --online --rule failed-sign-ins
+
+# Apply a disabled rule (live schema check before write)
+forge deploy --target sentinel-lab --rule failed-sign-ins --apply --confirm sentinel-lab
+
+# Optionally require live synthetic fixture success before any pending write
+forge deploy --target sentinel-lab --rule failed-sign-ins --apply --confirm sentinel-lab --verify-fixtures
 ```
 
-The original dependency-free JSON predicate engine remains available through `python -m detectionforge`. It is a separate illustrative regression lab, not a KQL emulator. See [legacy engine documentation](docs/legacy-engine.md).
+Explicit `--allow-enable` is required for any pending enabled rule. `--allow-adopt` is separately required for first-time ownership adoption, with either `--rule` or `--adopt-only` to restrict scope. Imported rules are bound to their original destination; the tool will not create a replacement if the source ID disappears.
 
-## What comes next
+## Operations reference
 
-1. Test and record an actual disabled Sentinel and XDR deployment in isolated tenants.
-2. Import existing portal rules with a lossless mapping and explicit adoption workflow.
-3. Add KQL-positive/negative fixtures, alert-volume replay and threshold-based quality gates.
-4. Expand support for NRT/continuous rules, entity mappings and safe recovery.
+| Command | Purpose |
+| --- | --- |
+| `forge doctor` | Diagnose local config and Azure CLI availability |
+| `forge catalog` | See detection platform, severity, enable state, fixtures and import state |
+| `forge import sentinel` / `forge import xdr` | Read-only paginated inventory and safe conversion |
+| `forge onboard sentinel --from <directory> --all` | Stage compatible local candidates |
+| `forge check` | Static metadata and KQL-reference validation |
+| `forge test` | Compile fixtures; add `--live --target <name>` to execute |
+| `forge plan --target <name> --online` | Remote plan: create, update, adopt, unchanged |
+| `forge deploy --target <name> --apply --confirm <name>` | Explicit deployment |
 
-Documentation: [Microsoft setup](docs/microsoft-setup.md) · [Manifest reference](docs/manifest.md) · [Changelog](CHANGELOG.md)
+## Safety and CI
+
+- Strict manifests, stable IDs, target fingerprints and source fingerprints. First adoption requires an unchanged compatible candidate and live schema validation.
+- Read-only import/plan; no automatic enable, delete or automated response actions.
+- Explicit adoption and enable gates; Sentinel ETag, pre-write snapshots, remote recheck; no automatic rollback or cross-rule transaction.
+- GitHub PR CI installs dependencies, checks rules, compiles fixture queries and payloads, runs import demos and unit tests. The separate manual deploy workflow supports OIDC, target environment review and explicit write authorization.
+- Raw imported rules and pre-write snapshots can contain sensitive tenant detection logic. Default storage is git-ignored under `forge-out/`. Configure a private repo, protected environments and least privilege before use.
+
+## What is not implemented yet
+
+No universal import/adoption of arbitrary native rule types, NRT/continuous scheduling, automated response actions, custom mappings beyond those in the manifest reference, KQL execution engine offline, or automatic rollback. No live cloud compatibility claim; real responses may differ from our fixtures. Unsupported settings are retained as snapshots and require review. The original JSON predicate lab remains accessible through `python -m detectionforge test` independently.
+
+[Onboarding](docs/onboarding.md) · [Testing](docs/testing.md) · [Setup](docs/microsoft-setup.md) · [Manifest](docs/manifest.md) · [Verification](docs/verification.md) · [Changelog](CHANGELOG.md)

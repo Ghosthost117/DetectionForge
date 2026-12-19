@@ -1,0 +1,122 @@
+{
+  "value": [
+    {
+      "id": "existing-xdr-1042",
+      "displayName": "Existing lab XDR rule",
+      "description": "Existing XDR demo detection.",
+      "status": "enabled",
+      "queryCondition": {
+        "queryText": "DeviceProcessEvents\n| where FileName =~ \"mshta.exe\"\n| where ProcessCommandLine contains \"https://\" or ProcessCommandLine contains \"http://\"\n| project Timestamp, ReportId, DeviceId, DeviceName, ProcessCommandLine"
+      },
+      "schedule": {
+        "frequency": "PT1H"
+      },
+      "detectionAction": {
+        "alertTemplate": {
+          "title": "MSHTA references remote content",
+          "description": "Detect mshta.exe executions referencing HTTP or HTTPS. Legitimate administrative or legacy application behavior can also match.",
+          "severity": "medium",
+          "recommendedActions": "Review initiating process, URL reputation and related endpoint activity.",
+          "entityMappings": {
+            "hosts": [
+              {
+                "deviceIdColumn": "DeviceId"
+              }
+            ]
+          },
+          "tactics": [
+            {
+              "tactic": "DefenseEvasion",
+              "techniques": [
+                {
+                  "technique": "T1218.005"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "existing-xdr-automation",
+      "displayName": "Existing rule with response automation",
+      "description": "Existing XDR demo detection.",
+      "status": "enabled",
+      "queryCondition": {
+        "queryText": "DeviceProcessEvents\n| where FileName =~ \"mshta.exe\"\n| where ProcessCommandLine contains \"https://\" or ProcessCommandLine contains \"http://\"\n| project Timestamp, ReportId, DeviceId, DeviceName, ProcessCommandLine"
+      },
+      "schedule": {
+        "frequency": "PT1H"
+      },
+      "detectionAction": {
+        "alertTemplate": {
+          "title": "MSHTA references remote content",
+          "description": "Detect mshta.exe executions referencing HTTP or HTTPS. Legitimate administrative or legacy application behavior can also match.",
+          "severity": "medium",
+          "recommendedActions": "Review initiating process, URL reputation and related endpoint activity.",
+          "entityMappings": {
+            "hosts": [
+              {
+                "deviceIdColumn": "DeviceId"
+              }
+            ]
+          },
+          "tactics": [
+            {
+              "tactic": "DefenseEvasion",
+              "techniques": [
+                {
+                  "technique": "T1218.005"
+                }
+              ]
+            }
+          ]
+        },
+        "automatedActions": {
+          "isolateDevices": [
+            {
+              "deviceIdColumn": "DeviceId"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "already-managed",
+      "displayName": "Existing lab XDR rule",
+      "description": "Existing XDR\n[DetectionForge:11111111-1111-4111-8111-111111111111]",
+      "status": "enabled",
+      "queryCondition": {
+        "queryText": "DeviceProcessEvents\n| where FileName =~ \"mshta.exe\"\n| where ProcessCommandLine contains \"https://\" or ProcessCommandLine contains \"http://\"\n| project Timestamp, ReportId, DeviceId, DeviceName, ProcessCommandLine"
+      },
+      "schedule": {
+        "frequency": "PT1H"
+      },
+      "detectionAction": {
+        "alertTemplate": {
+          "title": "MSHTA references remote content",
+          "description": "Detect mshta.exe executions referencing HTTP or HTTPS. Legitimate administrative or legacy application behavior can also match.",
+          "severity": "medium",
+          "recommendedActions": "Review initiating process, URL reputation and related endpoint activity.",
+          "entityMappings": {
+            "hosts": [
+              {
+                "deviceIdColumn": "DeviceId"
+              }
+            ]
+          },
+          "tactics": [
+            {
+              "tactic": "DefenseEvasion",
+              "techniques": [
+                {
+                  "technique": "T1218.005"
+                }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

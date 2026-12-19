@@ -1,0 +1,16 @@
+id: bdae8219-8f8f-5753-b581-925c89dc178f
+platform: xdr
+name: Successful RDP connection to public-classified IP
+description: Successful network connection on port 3389 to a Defender-classified public remote IP. Confirm remote
+  access policy and direction.
+severity: medium
+enabled: false
+frequency_minutes: 60
+entities:
+- type: device
+  column: DeviceId
+attack:
+- tactic: LateralMovement
+  techniques:
+  - T1021.001
+response: Review related activity and confirm whether the behavior was authorized.

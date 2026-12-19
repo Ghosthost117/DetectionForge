@@ -1,0 +1,4 @@
+SigninLogs
+| where ResultType == "0" and RiskLevelDuringSignIn =~ "high"
+| where isnotempty(UserId)
+| project TimeGenerated, UserId, IPAddress, UserPrincipalName, RiskLevelDuringSignIn

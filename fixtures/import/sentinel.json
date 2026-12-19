@@ -1,0 +1,127 @@
+{
+  "value": [
+    {
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "Existing lab sign-in rule",
+        "description": "Existing Sentinel demo analytics rule.",
+        "severity": "Medium",
+        "enabled": true,
+        "query": "SigninLogs\n| where ResultType != \"0\"\n| summarize FailedAttempts=count(), LastSeen=max(TimeGenerated) by IPAddress\n| where FailedAttempts >= 10\n| project TimeGenerated=LastSeen, IPAddress, FailedAttempts",
+        "queryFrequency": "PT1H",
+        "queryPeriod": "PT1H",
+        "triggerOperator": "GreaterThan",
+        "triggerThreshold": 0,
+        "suppressionEnabled": false,
+        "suppressionDuration": "PT1H",
+        "entityMappings": [
+          {
+            "entityType": "IP",
+            "fieldMappings": [
+              {
+                "identifier": "Address",
+                "columnName": "IPAddress"
+              }
+            ]
+          }
+        ],
+        "tactics": [
+          "CredentialAccess"
+        ],
+        "techniques": [
+          "T1110"
+        ],
+        "incidentConfiguration": {
+          "createIncident": true
+        },
+        "eventGroupingSettings": {
+          "aggregationKind": "SingleAlert"
+        }
+      },
+      "name": "54545454-1111-4222-8333-123456789012",
+      "etag": "example-etag"
+    },
+    {
+      "kind": "NRT",
+      "properties": {
+        "displayName": "Existing NRT example",
+        "description": "Existing Sentinel demo analytics rule.",
+        "severity": "Medium",
+        "enabled": true,
+        "query": "SigninLogs\n| where ResultType != \"0\"\n| summarize FailedAttempts=count(), LastSeen=max(TimeGenerated) by IPAddress\n| where FailedAttempts >= 10\n| project TimeGenerated=LastSeen, IPAddress, FailedAttempts",
+        "queryFrequency": "PT1H",
+        "queryPeriod": "PT1H",
+        "triggerOperator": "GreaterThan",
+        "triggerThreshold": 0,
+        "suppressionEnabled": false,
+        "suppressionDuration": "PT1H",
+        "entityMappings": [
+          {
+            "entityType": "IP",
+            "fieldMappings": [
+              {
+                "identifier": "Address",
+                "columnName": "IPAddress"
+              }
+            ]
+          }
+        ],
+        "tactics": [
+          "CredentialAccess"
+        ],
+        "techniques": [
+          "T1110"
+        ],
+        "incidentConfiguration": {
+          "createIncident": true
+        },
+        "eventGroupingSettings": {
+          "aggregationKind": "SingleAlert"
+        }
+      },
+      "name": "unsupported-nrt",
+      "etag": "example-etag"
+    },
+    {
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "Existing grouped alerts",
+        "description": "Existing Sentinel demo analytics rule.",
+        "severity": "Medium",
+        "enabled": true,
+        "query": "SigninLogs\n| where ResultType != \"0\"\n| summarize FailedAttempts=count(), LastSeen=max(TimeGenerated) by IPAddress\n| where FailedAttempts >= 10\n| project TimeGenerated=LastSeen, IPAddress, FailedAttempts",
+        "queryFrequency": "PT1H",
+        "queryPeriod": "PT1H",
+        "triggerOperator": "GreaterThan",
+        "triggerThreshold": 0,
+        "suppressionEnabled": false,
+        "suppressionDuration": "PT1H",
+        "entityMappings": [
+          {
+            "entityType": "IP",
+            "fieldMappings": [
+              {
+                "identifier": "Address",
+                "columnName": "IPAddress"
+              }
+            ]
+          }
+        ],
+        "tactics": [
+          "CredentialAccess"
+        ],
+        "techniques": [
+          "T1110"
+        ],
+        "incidentConfiguration": {
+          "createIncident": true
+        },
+        "eventGroupingSettings": {
+          "aggregationKind": "AlertPerResult"
+        }
+      },
+      "name": "advanced-config",
+      "etag": "example-etag"
+    }
+  ]
+}

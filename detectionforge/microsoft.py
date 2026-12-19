@@ -5,6 +5,8 @@ from dataclasses import dataclass
 from pathlib import Path
 import re
 import uuid
+import hashlib
+import json
 
 import yaml
 
@@ -40,6 +42,8 @@ def read_yaml(path: Path) -> dict:
 PLATFORMS = ("sentinel", "xdr")
 SEVERITIES = ("informational", "low", "medium", "high")
 SLUG = re.compile(r"[a-z][a-z0-9-]{1,63}")
+REMOTE_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,127}")
+SHA256 = re.compile(r"[a-f0-9]{64}")
 COLUMN = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 TECHNIQUE = re.compile(r"T\d{4}(?:\.\d{3})?")
 TACTICS = {
@@ -84,6 +88,13 @@ def guid(value, name):
     return value
 
 
+def target_fingerprint(target: dict) -> str:
+    """Stable binding to the actual destination, not a mutable profile name."""
+    keys = ("platform", "tenant_id", "subscription_id", "resource_group", "workspace", "workspace_id")
+    return hashlib.sha256(json.dumps({k: str(target[k]).lower() for k in keys if k in target},
+                                    sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+
 def duration(minutes: int) -> str:
     if minutes % 1440 == 0:
         return f"P{minutes // 1440}D"
@@ -107,6 +118,14 @@ class Rule:
     @property
     def id(self):
         return self.manifest["id"]
+
+    @property
+    def origin(self):
+        return self.manifest.get("origin")
+
+    @property
+    def remote_id(self):
+        return self.origin["remote_id"] if self.origin else self.id
 
     @property
     def platform(self):
@@ -142,8 +161,22 @@ def validate_rule(path: Path) -> Rule:
     d = read_yaml(path)
     require_keys(d, {"id", "platform", "name", "description", "severity", "enabled",
                      "frequency_minutes", "entities", "attack", "response"},
-                 {"lookback_minutes", "threshold"})
+                 {"lookback_minutes", "threshold", "origin", "alert_title", "alert_description"})
     guid(d["id"], "id")
+    if "origin" in d:
+        origin = d["origin"]
+        if not isinstance(origin, dict):
+            raise ForgeError("origin must be a source binding")
+        require_keys(origin, {"remote_id", "target_fingerprint", "source_digest"})
+        if not isinstance(origin["remote_id"], str) or not REMOTE_ID.fullmatch(origin["remote_id"]):
+            raise ForgeError("Invalid imported remote ID")
+        if any(not isinstance(origin[k], str) or not SHA256.fullmatch(origin[k])
+               for k in ("target_fingerprint", "source_digest")):
+            raise ForgeError("Invalid source fingerprint")
+    for key in ("alert_title", "alert_description"):
+        if key in d:
+            string(d[key], key, 512 if key == "alert_description" else 150)
+
     platform = d["platform"]
     if platform not in PLATFORMS or path.parent.parent.name != platform:
         raise ForgeError("platform must match the sentinel/ or xdr/ directory")
@@ -162,7 +195,7 @@ def validate_rule(path: Path) -> Rule:
     if platform == "sentinel":
         require_keys(d, {"id", "platform", "name", "description", "severity", "enabled",
                          "frequency_minutes", "entities", "attack", "response",
-                         "lookback_minutes", "threshold"})
+                         "lookback_minutes", "threshold"}, {"origin"})
         integer(d["lookback_minutes"], "lookback_minutes", frequency, 20160)
         integer(d["threshold"], "threshold", 0, 10000)
     elif frequency not in (60, 180, 720, 1440) or "threshold" in d or "lookback_minutes" in d:
@@ -234,13 +267,18 @@ def load_rules(root: Path) -> list[Rule]:
     all_queries = set(directory.rglob("query.kql"))
     if set(paths) != all_manifests or {p.with_name("query.kql") for p in paths} != all_queries:
         raise ForgeError("Expected detections/<platform>/<slug>/rule.yml and query.kql pairs")
-    rules, errors, seen = [], [], set()
+    rules, errors, seen, destinations = [], [], set(), set()
     for path in paths:
         try:
             rule = validate_rule(path)
             if rule.id in seen:
                 raise ForgeError("Duplicate detection UUID")
             seen.add(rule.id)
+            if rule.origin:
+                key = (rule.origin["target_fingerprint"], rule.remote_id)
+                if key in destinations:
+                    raise ForgeError("Duplicate imported remote ID for the same target")
+                destinations.add(key)
             rules.append(rule)
         except ForgeError as exc:
             errors.append(f"{path.relative_to(root)}: {exc}")
@@ -278,12 +316,12 @@ def payload(rule: Rule) -> dict:
     tactics = [{"tactic": a["tactic"], "techniques": [{"technique": t} for t in a["techniques"]]}
                for a in d["attack"]]
     return {
-        "id": rule.id, "displayName": d["name"], "description": description,
+        "id": rule.remote_id, "displayName": d["name"], "description": description,
         "status": "enabled" if rule.enabled else "disabled",
         "queryCondition": {"queryText": rule.query},
         "schedule": {"frequency": duration(d["frequency_minutes"])},
         "detectionAction": {"alertTemplate": {
-            "title": d["name"], "description": d["description"],
+            "title": d.get("alert_title", d["name"]), "description": d.get("alert_description", d["description"]),
             "severity": d["severity"], "recommendedActions": d["response"],
             "entityMappings": mappings, "tactics": tactics,
         }},
@@ -334,6 +372,25 @@ DeviceProcessEvents
 """
     (folder / "rule.yml").write_text(yaml.safe_dump(data, sort_keys=False), encoding="utf-8")
     (folder / "query.kql").write_text(supplied_query if supplied_query is not None else query, encoding="utf-8")
+    if supplied_query is None:
+        # Editable fixture scaffolding matches the provided KQL example.
+        ts = "2026-01-15T12:00:00Z"
+        if platform == "sentinel":
+            columns = {"TimeGenerated": "datetime", "ResultType": "string", "IPAddress": "string"}
+            row = {"TimeGenerated": ts, "ResultType": "50126", "IPAddress": "192.0.2.10"}
+            positive, negative, table = [row.copy() for _ in range(10)], [row.copy() for _ in range(9)], "SigninLogs"
+        else:
+            columns = {"Timestamp": "datetime", "ReportId": "long", "DeviceId": "string",
+                       "DeviceName": "string", "FileName": "string", "ProcessCommandLine": "string"}
+            row = {"Timestamp": ts, "ReportId": 1, "DeviceId": "lab-device", "DeviceName": "lab-host",
+                   "FileName": "mshta.exe", "ProcessCommandLine": "mshta.exe https://example.invalid/page"}
+            positive = [row]
+            negative = [{**row, "ProcessCommandLine": "mshta.exe local.hta"}]
+            table = "DeviceProcessEvents"
+        fixtures = {"table": table, "columns": columns,
+                    "cases": [{"name": "positive example", "expected": 1, "rows": positive},
+                              {"name": "negative example", "expected": 0, "rows": negative}]}
+        (folder / "cases.yml").write_text(yaml.safe_dump(fixtures, sort_keys=False), encoding="utf-8")
     return folder
 
 

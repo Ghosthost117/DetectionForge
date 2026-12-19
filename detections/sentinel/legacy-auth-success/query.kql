@@ -1,0 +1,4 @@
+SigninLogs
+| where ResultType == "0" and ClientAppUsed in~ ("Exchange ActiveSync", "Other clients")
+| where isnotempty(UserId)
+| project TimeGenerated, UserId, IPAddress, UserPrincipalName, ClientAppUsed

@@ -45,4 +45,10 @@ attack:
 response: Inspect the document source and process lineage.
 ```
 
-The YAML metadata and KQL are translated into a Sentinel scheduled rule or a Microsoft Graph v1.0 detectionRule. No automatic isolation, remediation, delete, adoption, continuous frequency, advanced scheduling, or full KQL parser is implemented in this preview.
+The YAML metadata and KQL are translated into a Sentinel scheduled rule or a Microsoft Graph v1.0 detectionRule. No automatic isolation, remediation, delete, universal adoption, continuous frequency, advanced scheduling, or full KQL parser is implemented in this preview.
+
+## Imported rule metadata (v0.3)
+
+Compatible import candidates carry an `origin` mapping with the native remote ID, target fingerprint and source digest. Keep these immutable. XDR also supports optional `alert_title` and `alert_description` for separate native alert metadata. The initial adoption checks the original source and never creates a replacement if the source rule is missing. See [onboarding](onboarding.md). New rules continue to use stable generated UUIDs and disabled defaults.
+
+The optional `cases.yml` contract appears in [testing](testing.md).

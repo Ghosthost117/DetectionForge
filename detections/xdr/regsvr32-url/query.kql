@@ -1,0 +1,4 @@
+DeviceProcessEvents
+| where FileName =~ "regsvr32.exe"
+| where ProcessCommandLine contains "https://" or ProcessCommandLine contains "http://"
+| project Timestamp, ReportId, DeviceId, DeviceName, ProcessCommandLine, InitiatingProcessFileName

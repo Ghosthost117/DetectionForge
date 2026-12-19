@@ -1,0 +1,5 @@
+SigninLogs
+| where ResultType == "500121" and isnotempty(UserId)
+| summarize Attempts=count(), LastSeen=max(TimeGenerated) by UserId
+| where Attempts >= 5
+| project TimeGenerated=LastSeen, UserId, Attempts

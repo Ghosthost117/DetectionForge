@@ -1,0 +1,18 @@
+id: 14970e5f-23d4-5df0-8481-7f43b5a54a46
+platform: sentinel
+name: Sign-in attempt against disabled account
+description: Entra rejected sign-in because the account is disabled (50057); investigate persistent or unexpected
+  attempts.
+severity: medium
+enabled: false
+frequency_minutes: 60
+entities:
+- type: ip
+  column: IPAddress
+attack:
+- tactic: InitialAccess
+  techniques:
+  - T1078
+response: Review related activity and confirm whether the behavior was authorized.
+lookback_minutes: 60
+threshold: 0

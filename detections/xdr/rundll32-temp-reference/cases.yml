@@ -1,0 +1,40 @@
+table: DeviceProcessEvents
+columns:
+  Timestamp: datetime
+  ReportId: long
+  DeviceId: string
+  DeviceName: string
+  FileName: string
+  ProcessCommandLine: string
+  InitiatingProcessFileName: string
+  FolderPath: string
+cases:
+- name: suspicious example
+  expected: 1
+  rows:
+  - &id001
+    Timestamp: '2026-01-15T12:00:00Z'
+    ReportId: 1
+    DeviceId: lab-device-001
+    DeviceName: lab-host
+    FileName: rundll32.exe
+    ProcessCommandLine: rundll32.exe C:\Users\lab\AppData\Local\Temp\sample.dll
+    InitiatingProcessFileName: explorer.exe
+    FolderPath: C:\Windows\System32
+- name: benign example
+  expected: 0
+  rows:
+  - &id002
+    Timestamp: '2026-01-15T12:00:00Z'
+    ReportId: 1
+    DeviceId: lab-device-001
+    DeviceName: lab-host
+    FileName: rundll32.exe
+    ProcessCommandLine: rundll32.exe C:\Windows\System32\sample.dll
+    InitiatingProcessFileName: explorer.exe
+    FolderPath: C:\Windows\System32
+- name: mixed events
+  expected: 1
+  rows:
+  - *id001
+  - *id002

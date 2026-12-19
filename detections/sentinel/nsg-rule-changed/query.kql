@@ -1,0 +1,4 @@
+AzureActivity
+| where OperationNameValue =~ "MICROSOFT.NETWORK/NETWORKSECURITYGROUPS/SECURITYRULES/WRITE"
+| where ActivityStatusValue in~ ("Success", "Succeeded") and isnotempty(CallerIpAddress)
+| project TimeGenerated, CallerIpAddress, Caller, ResourceId, OperationNameValue

@@ -1,0 +1,16 @@
+id: 4b869944-7094-53aa-ba11-b319b3812429
+platform: xdr
+name: Certutil command references a URL
+description: Identify certutil processes containing HTTP(S) references. Review the parent process and authorized
+  certificate workflows.
+severity: medium
+enabled: false
+frequency_minutes: 60
+entities:
+- type: device
+  column: DeviceId
+attack:
+- tactic: CommandAndControl
+  techniques:
+  - T1105
+response: Review related activity and confirm whether the behavior was authorized.
