@@ -1,27 +1,48 @@
 name: DetectionForge CI
+
 on: [push, pull_request, workflow_dispatch]
+
 permissions:
   contents: read
+
 jobs:
   validate-and-test:
     runs-on: ubuntu-latest
+
     strategy:
       fail-fast: false
       matrix:
         python-version: ['3.11', '3.12', '3.13']
+
     steps:
       - uses: actions/checkout@v6
         with:
           persist-credentials: false
+
       - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python-version }}
-      - name: Validate rule definitions
+
+      - name: Install DetectionForge and dependencies
+        run: python -m pip install .
+
+      - name: Validate legacy rule definitions
         run: python -m detectionforge validate
-      - name: Run engine unit tests (fail on zero tests)
+
+      - name: Validate Microsoft detection rules
+        run: forge check
+
+      - name: Validate deployment plans
+        run: |
+          forge deploy --target sentinel-lab
+          forge deploy --target xdr-lab
+
+      - name: Run unit tests (fail on zero tests)
         run: |
           python -c "import unittest, sys; s=unittest.defaultTestLoader.discover('tests', top_level_dir='.'); print('Discovered', s.countTestCases(), 'tests'); sys.exit(0 if s.countTestCases() and unittest.TextTestRunner(verbosity=2).run(s).wasSuccessful() else 1)"
+
       - name: Run detection regression cases
         run: python -m detectionforge test
+
       - name: Print ATT&CK mapping inventory
         run: python -m detectionforge coverage
