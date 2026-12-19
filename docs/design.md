@@ -1,3 +1,5 @@
+> Historical design of the original offline JSON predicate engine (v0.1). For the Microsoft v0.2 preview, see [setup](microsoft-setup.md).
+
 # Design and trust boundaries
 
 DetectionForge is an offline CI validation tool, not a SIEM. Rules are declarative JSON. All predicates are ANDed; `eq` compares an exact typed value, and `in` checks typed membership. No arbitrary rule code or expressions are executed. Fields must belong to the normalized schema in `engine.py`. Missing or wrong-type fields never match; a production pipeline must separately surface missing telemetry as a data-quality issue.

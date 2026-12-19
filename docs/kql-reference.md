@@ -1,3 +1,5 @@
+> Historical illustrative queries for the normalized v0.1 JSON engine. Native Microsoft examples now live in [detections](../detections/).
+
 # Illustrative KQL translations
 
 These queries target an **imaginary normalized table** `DetectionForgeEvents_CL` with the column names/types represented below. They are reference translations, not tested KQL or ready-to-import Sentinel analytics rules. Actual Sentinel tables require environment-specific normalization and query execution tests. The offline runner executes only JSON conditions.

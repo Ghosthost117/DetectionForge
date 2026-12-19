@@ -1,0 +1,19 @@
+id: e26a25df-5c6e-46fe-8c47-c8e53fca5e97
+platform: sentinel
+name: Entra role membership added
+description: Detect successful addition of a member to an Entra directory role. Review
+  all role changes, including expected administration.
+severity: high
+enabled: false
+frequency_minutes: 15
+attack:
+- tactic: PrivilegeEscalation
+  techniques:
+  - T1098.003
+response: Review the role and target principal in TargetResources; validate the actor
+  and approved change.
+lookback_minutes: 15
+threshold: 0
+entities:
+- type: account
+  column: ActorId

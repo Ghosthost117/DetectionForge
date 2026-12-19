@@ -1,0 +1,19 @@
+id: 9377394f-78c5-4280-a2ba-b50d1fa3e9e1
+platform: sentinel
+name: Repeated failed Entra sign-ins from an IP
+description: Detect at least ten failed sign-ins from one IP over the configured lookback.
+  Investigate before attributing activity to brute force.
+severity: medium
+enabled: false
+frequency_minutes: 60
+attack:
+- tactic: CredentialAccess
+  techniques:
+  - T1110
+response: Check affected identities, sign-in risk, failure causes and expected corporate
+  NAT activity.
+lookback_minutes: 60
+threshold: 0
+entities:
+- type: ip
+  column: IPAddress

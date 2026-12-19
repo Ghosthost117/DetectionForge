@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "detectionforge"
+version = "0.2.0"
+description = "Detection as code for Microsoft Sentinel and Defender XDR"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["PyYAML>=6,<7"]
+
+[project.scripts]
+forge = "detectionforge.microsoft_cli:main"
+
+[tool.setuptools.packages.find]
+include = ["detectionforge*"]

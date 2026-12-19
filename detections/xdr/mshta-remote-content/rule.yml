@@ -1,0 +1,16 @@
+id: d35d1846-39f7-4895-bf3d-3b5ed4adeba7
+platform: xdr
+name: MSHTA references remote content
+description: Detect mshta.exe executions referencing HTTP or HTTPS. Legitimate administrative
+  or legacy application behavior can also match.
+severity: medium
+enabled: false
+frequency_minutes: 60
+attack:
+- tactic: DefenseEvasion
+  techniques:
+  - T1218.005
+response: Review initiating process, URL reputation and related endpoint activity.
+entities:
+- type: device
+  column: DeviceId

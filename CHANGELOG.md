@@ -1,0 +1,11 @@
+# Changelog
+
+## 0.2.0-preview — Microsoft detection-as-code
+
+- New `forge` CLI: scaffold, validate, compile, compare, and explicitly deploy Microsoft detection rules.
+- Strict YAML manifests with native KQL, stable UUIDs, entity mappings and ATT&CK metadata.
+- Scheduled Sentinel and Defender XDR API adapters, optional online schema smoke checks, remote diff, disabled defaults, explicit enable gate, ownership collision detection, local recovery snapshots.
+- Credential-free pull request CI and manually dispatched OIDC-based deployment workflow.
+- Four disabled Microsoft example detections; setup and manifest documentation.
+- Preserve original JSON predicate engine and 16 synthetic regression cases separately.
+- Mocked Microsoft contract tests; live lab acceptance testing remains outstanding.

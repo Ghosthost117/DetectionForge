@@ -1,0 +1,5 @@
+SigninLogs
+| where ResultType != "0"
+| summarize FailedAttempts=count(), LastSeen=max(TimeGenerated) by IPAddress
+| where FailedAttempts >= 10
+| project TimeGenerated=LastSeen, IPAddress, FailedAttempts

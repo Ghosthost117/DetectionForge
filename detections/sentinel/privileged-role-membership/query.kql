@@ -1,0 +1,5 @@
+AuditLogs
+| where OperationName =~ "Add member to role" and Result =~ "success"
+| extend ActorId = tostring(InitiatedBy.user.id)
+| where isnotempty(ActorId)
+| project TimeGenerated, ActorId, OperationName, TargetResources
