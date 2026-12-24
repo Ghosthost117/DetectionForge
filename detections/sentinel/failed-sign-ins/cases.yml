@@ -8,7 +8,7 @@ columns:
   ClientAppUsed: string
   UserPrincipalName: string
 cases:
-- name: ten failures same IP
+- name: ten invalid credential failures
   expected: 1
   rows:
   - TimeGenerated: '2026-01-15T12:00:00Z'
@@ -147,6 +147,152 @@ cases:
     RiskLevelDuringSignIn: none
     ClientAppUsed: Browser
     UserPrincipalName: lab@example.invalid
+- name: credential validation error
+  expected: 1
+  rows:
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50064'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50064'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50064'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50064'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50064'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50064'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50064'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50064'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50064'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50064'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+- name: mixed credential errors reach threshold
+  expected: 1
+  rows:
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50126'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50126'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50126'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50126'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50126'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50064'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50064'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50064'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50064'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50064'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
 - name: success not counted
   expected: 0
   rows:
@@ -220,15 +366,415 @@ cases:
     RiskLevelDuringSignIn: none
     ClientAppUsed: Browser
     UserPrincipalName: lab@example.invalid
+- name: keep-me-signed-in interrupts not counted
+  expected: 0
+  rows:
   - TimeGenerated: '2026-01-15T12:00:00Z'
-    ResultType: '0'
+    ResultType: '50140'
     IPAddress: 192.0.2.10
     UserId: 11111111-2222-3333-4444-555555555555
     RiskLevelDuringSignIn: none
     ClientAppUsed: Browser
     UserPrincipalName: lab@example.invalid
   - TimeGenerated: '2026-01-15T12:00:00Z'
-    ResultType: '0'
+    ResultType: '50140'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50140'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50140'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50140'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50140'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50140'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50140'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50140'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50140'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+- name: MFA failures not counted
+  expected: 0
+  rows:
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '500121'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '500121'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '500121'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '500121'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '500121'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '500121'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '500121'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '500121'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '500121'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '500121'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+- name: unknown account not counted
+  expected: 0
+  rows:
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50034'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50034'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50034'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50034'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50034'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50034'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50034'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50034'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50034'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50034'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+- name: lockout not counted
+  expected: 0
+  rows:
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50053'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50053'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50053'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50053'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50053'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50053'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50053'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50053'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50053'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50053'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+- name: mixed prompt and failures below threshold
+  expected: 0
+  rows:
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50126'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50126'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50126'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50126'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50126'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50126'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50126'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50126'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50126'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50140'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50140'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50140'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50140'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50140'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50140'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50140'
+    IPAddress: 192.0.2.10
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50140'
     IPAddress: 192.0.2.10
     UserId: 11111111-2222-3333-4444-555555555555
     RiskLevelDuringSignIn: none
@@ -303,6 +849,79 @@ cases:
   - TimeGenerated: '2026-01-15T12:00:00Z'
     ResultType: '50126'
     IPAddress: 192.0.2.11
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+- name: missing IP excluded
+  expected: 0
+  rows:
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50126'
+    IPAddress: ''
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50126'
+    IPAddress: ''
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50126'
+    IPAddress: ''
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50126'
+    IPAddress: ''
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50126'
+    IPAddress: ''
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50126'
+    IPAddress: ''
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50126'
+    IPAddress: ''
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50126'
+    IPAddress: ''
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50126'
+    IPAddress: ''
+    UserId: 11111111-2222-3333-4444-555555555555
+    RiskLevelDuringSignIn: none
+    ClientAppUsed: Browser
+    UserPrincipalName: lab@example.invalid
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    ResultType: '50126'
+    IPAddress: ''
     UserId: 11111111-2222-3333-4444-555555555555
     RiskLevelDuringSignIn: none
     ClientAppUsed: Browser

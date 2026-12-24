@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "detectionforge"
-version = "0.3.0"
+version = "0.3.1"
 description = "Detection as code for Microsoft Sentinel and Defender XDR"
 readme = "README.md"
 requires-python = ">=3.11"

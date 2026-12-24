@@ -1,4 +1,6 @@
 SigninLogs
-| where ResultType == "0" and ClientAppUsed in~ ("Exchange ActiveSync", "Other clients")
+| where ResultType == "0" and ClientAppUsed in~ ("Exchange ActiveSync", "Other clients", "IMAP4", "IMAP", "POP3", "POP", "Authenticated SMTP", "SMTP", "Exchange Web Services", "MAPI over HTTP", "Offline Address Book", "Outlook Anywhere (RPC over HTTP)", "Reporting Web Services")
 | where isnotempty(UserId)
-| project TimeGenerated, UserId, IPAddress, UserPrincipalName, ClientAppUsed
+| extend AuthProtocol = tostring(column_ifexists("AuthenticationProtocol", ""))
+| where AuthProtocol in~ ("", "none", "ropc")
+| project TimeGenerated, UserId, IPAddress, UserPrincipalName, ClientAppUsed, AuthProtocol

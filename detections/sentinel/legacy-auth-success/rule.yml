@@ -1,7 +1,9 @@
 id: 0aa1e220-5a7a-581a-9250-d40a1beee936
 platform: sentinel
-name: Successful legacy client sign-in
-description: Successful sign-in from a legacy client category; verify whether authentication policies permit it.
+name: Successful legacy-capable client sign-in
+description: Successful sign-in from a legacy-capable client category with no recorded
+  modern authentication protocol or with ROPC. Client category alone is not proof
+  of Basic authentication.
 severity: medium
 enabled: false
 frequency_minutes: 60
@@ -12,6 +14,7 @@ attack:
 - tactic: InitialAccess
   techniques:
   - T1078
-response: Review related activity and confirm whether the behavior was authorized.
+response: Confirm the actual authentication method, conditional access policy and
+  expected client usage; missing protocol data is ambiguous.
 lookback_minutes: 60
 threshold: 0

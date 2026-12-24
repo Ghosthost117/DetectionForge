@@ -1,8 +1,10 @@
 id: 9377394f-78c5-4280-a2ba-b50d1fa3e9e1
 platform: sentinel
-name: Repeated failed Entra sign-ins from an IP
-description: Detect at least ten failed sign-ins from one IP over the configured lookback.
-  Investigate before attributing activity to brute force.
+name: Repeated Entra credential failures from an IP
+description: Detect at least ten username/password credential-validation failures
+  from one IP over the configured lookback. Interrupts, MFA, unknown-account and policy/lockout
+  errors are intentionally excluded. Investigate before attributing activity to brute
+  force.
 severity: medium
 enabled: false
 frequency_minutes: 60

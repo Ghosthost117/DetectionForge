@@ -8,33 +8,97 @@ columns:
   ProcessCommandLine: string
   InitiatingProcessFileName: string
   FolderPath: string
+  ProcessVersionInfoOriginalFileName: string
+  InitiatingProcessVersionInfoOriginalFileName: string
 cases:
-- name: suspicious example
+- name: office launches interpreter
   expected: 1
   rows:
-  - &id001
-    Timestamp: '2026-01-15T12:00:00Z'
+  - Timestamp: '2026-01-15T12:00:00Z'
     ReportId: 1
     DeviceId: lab-device-001
     DeviceName: lab-host
     FileName: powershell.exe
+    ProcessCommandLine: powershell.exe -NoProfile
+    InitiatingProcessFileName: winword.exe
+    FolderPath: C:\Windows\System32
+    ProcessVersionInfoOriginalFileName: PowerShell.EXE
+    InitiatingProcessVersionInfoOriginalFileName: WINWORD.EXE
+- name: renamed interpreter
+  expected: 1
+  rows:
+  - Timestamp: '2026-01-15T12:00:00Z'
+    ReportId: 1
+    DeviceId: lab-device-001
+    DeviceName: lab-host
+    FileName: lab-child.exe
+    ProcessCommandLine: powershell.exe -NoProfile
+    InitiatingProcessFileName: winword.exe
+    FolderPath: C:\Windows\System32
+    ProcessVersionInfoOriginalFileName: PowerShell.EXE
+    InitiatingProcessVersionInfoOriginalFileName: WINWORD.EXE
+- name: renamed office parent
+  expected: 1
+  rows:
+  - Timestamp: '2026-01-15T12:00:00Z'
+    ReportId: 1
+    DeviceId: lab-device-001
+    DeviceName: lab-host
+    FileName: powershell.exe
+    ProcessCommandLine: powershell.exe -NoProfile
+    InitiatingProcessFileName: lab-parent.exe
+    FolderPath: C:\Windows\System32
+    ProcessVersionInfoOriginalFileName: PowerShell.EXE
+    InitiatingProcessVersionInfoOriginalFileName: WINWORD.EXE
+- name: both renamed
+  expected: 1
+  rows:
+  - Timestamp: '2026-01-15T12:00:00Z'
+    ReportId: 1
+    DeviceId: lab-device-001
+    DeviceName: lab-host
+    FileName: lab-child.exe
+    ProcessCommandLine: powershell.exe -NoProfile
+    InitiatingProcessFileName: lab-parent.exe
+    FolderPath: C:\Windows\System32
+    ProcessVersionInfoOriginalFileName: PowerShell.EXE
+    InitiatingProcessVersionInfoOriginalFileName: WINWORD.EXE
+- name: missing original metadata
+  expected: 1
+  rows:
+  - Timestamp: '2026-01-15T12:00:00Z'
+    ReportId: 1
+    DeviceId: lab-device-001
+    DeviceName: lab-host
+    FileName: powershell.exe
+    ProcessCommandLine: powershell.exe -NoProfile
+    InitiatingProcessFileName: winword.exe
+    FolderPath: C:\Windows\System32
+    ProcessVersionInfoOriginalFileName: ''
+    InitiatingProcessVersionInfoOriginalFileName: ''
+- name: non-office parent
+  expected: 0
+  rows:
+  - Timestamp: '2026-01-15T12:00:00Z'
+    ReportId: 1
+    DeviceId: lab-device-001
+    DeviceName: lab-host
+    FileName: powershell.exe
+    ProcessCommandLine: powershell.exe -NoProfile
+    InitiatingProcessFileName: explorer.exe
+    FolderPath: C:\Windows\System32
+    ProcessVersionInfoOriginalFileName: PowerShell.EXE
+    InitiatingProcessVersionInfoOriginalFileName: explorer.exe
+- name: benign child process
+  expected: 0
+  rows:
+  - Timestamp: '2026-01-15T12:00:00Z'
+    ReportId: 1
+    DeviceId: lab-device-001
+    DeviceName: lab-host
+    FileName: notepad.exe
     ProcessCommandLine: notepad.exe
     InitiatingProcessFileName: winword.exe
     FolderPath: C:\Windows\System32
-- name: benign example
-  expected: 0
-  rows:
-  - &id002
-    Timestamp: '2026-01-15T12:00:00Z'
-    ReportId: 1
-    DeviceId: lab-device-001
-    DeviceName: lab-host
-    FileName: powershell.exe
-    ProcessCommandLine: notepad.exe
-    InitiatingProcessFileName: explorer.exe
-    FolderPath: C:\Windows\System32
-- name: mixed events
-  expected: 1
-  rows:
-  - *id001
-  - *id002
+    ProcessVersionInfoOriginalFileName: notepad.exe
+    InitiatingProcessVersionInfoOriginalFileName: WINWORD.EXE

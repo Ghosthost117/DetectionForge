@@ -2,7 +2,8 @@ id: 505625f2-27ab-4020-bf31-67c66991fe7c
 platform: xdr
 name: Office application launches an interpreter
 description: Identify Office applications creating a command interpreter or script
-  host; legitimate document automation may also match.
+  host using file names and original image metadata. Metadata may be absent or altered;
+  legitimate document automation may match.
 severity: medium
 enabled: false
 frequency_minutes: 60

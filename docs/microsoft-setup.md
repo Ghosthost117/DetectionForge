@@ -4,7 +4,9 @@
 
 ## Target profiles
 
-Edit `forge.yml`, replacing the placeholder GUIDs and names with your actual lab settings. Commit only nonsecret identifiers in your private deployment repository. Tenant/resource identifiers can still be sensitive; do not commit workplace configurations to a public fork.
+For local operation from the repository root, use `forge setup sentinel` or `forge setup xdr`. The command prompts for the fields below and writes only validated identifiers to git-ignored `forge.local.yml`. The CLI merges these targets over `forge.yml`. Use `--target my-lab` to name a separate profile, `--replace` to intentionally replace an existing profile, and `forge doctor` to check local configuration. It does not provision resources or verify access.
+
+For noninteractive setup, supply the corresponding options shown by `forge setup --help`. For credentialed GitHub Actions, configure `forge.yml` in your private deployment repo; the workflow rejects local overrides. Tenant/resource identifiers can be sensitive. Never commit local overrides, tokens, imported workplace rules or workplace configurations to a public fork; Git ignore does not untrack files that were previously committed.
 
 | Parameter | Sentinel | XDR |
 | --- | --- | --- |
@@ -32,7 +34,7 @@ For interactive lab setup, install Azure CLI then authenticate:
 ```bash
 az login --tenant <lab-tenant-guid>
 az account set --subscription <lab-subscription-guid>
-forge deploy --target sentinel-lab --online
+forge plan --target sentinel-lab --online
 forge check --target sentinel-lab --live
 ```
 
@@ -68,6 +70,8 @@ Only trusted reviewed code may run with these cloud permissions. PR CI is creden
 See [onboarding](onboarding.md) for the read-only list/import and explicit adoption flow. The deployment workflow also offers optional rule, adopt_only and allow_adopt inputs.
 
 ## Verification and recovery
+
+Follow the [lab acceptance checklist](lab-validation.md) before approving production use.
 
 1. Run an online plan; it should report create/update/unchanged, not claim live deployment.
 2. Run a live check; it only checks output schema. A single bounded returned row does not bound query scan cost or validate true positives. Check the portal and tune using representative benign/malicious events.

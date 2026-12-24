@@ -8,44 +8,293 @@ columns:
   ProcessCommandLine: string
   InitiatingProcessFileName: string
   FolderPath: string
+  ProcessVersionInfoOriginalFileName: string
 cases:
-- name: suspicious example
-  expected: 1
-  rows:
-  - &id001
-    Timestamp: '2026-01-15T12:00:00Z'
-    ReportId: 1
-    DeviceId: lab-device-001
-    DeviceName: lab-host
-    FileName: powershell.exe
-    ProcessCommandLine: powershell.exe -EncodedCommand EXAMPLE
-    InitiatingProcessFileName: explorer.exe
-    FolderPath: C:\Windows\System32
-- name: benign example
-  expected: 0
-  rows:
-  - &id002
-    Timestamp: '2026-01-15T12:00:00Z'
-    ReportId: 1
-    DeviceId: lab-device-001
-    DeviceName: lab-host
-    FileName: powershell.exe
-    ProcessCommandLine: powershell.exe -NoProfile
-    InitiatingProcessFileName: explorer.exe
-    FolderPath: C:\Windows\System32
-- name: mixed events
-  expected: 1
-  rows:
-  - *id001
-  - *id002
-- name: short flag
+- name: encoded flag e
   expected: 1
   rows:
   - Timestamp: '2026-01-15T12:00:00Z'
     ReportId: 1
     DeviceId: lab-device-001
     DeviceName: lab-host
-    FileName: pwsh.exe
-    ProcessCommandLine: pwsh.exe -enc EXAMPLE
+    FileName: powershell.exe
+    ProcessCommandLine: powershell.exe -e EXAMPLE
     InitiatingProcessFileName: explorer.exe
     FolderPath: C:\Windows\System32
+    ProcessVersionInfoOriginalFileName: PowerShell.EXE
+- name: encoded flag ec
+  expected: 1
+  rows:
+  - Timestamp: '2026-01-15T12:00:00Z'
+    ReportId: 1
+    DeviceId: lab-device-001
+    DeviceName: lab-host
+    FileName: powershell.exe
+    ProcessCommandLine: powershell.exe -ec EXAMPLE
+    InitiatingProcessFileName: explorer.exe
+    FolderPath: C:\Windows\System32
+    ProcessVersionInfoOriginalFileName: PowerShell.EXE
+- name: encoded flag en
+  expected: 1
+  rows:
+  - Timestamp: '2026-01-15T12:00:00Z'
+    ReportId: 1
+    DeviceId: lab-device-001
+    DeviceName: lab-host
+    FileName: powershell.exe
+    ProcessCommandLine: powershell.exe -en EXAMPLE
+    InitiatingProcessFileName: explorer.exe
+    FolderPath: C:\Windows\System32
+    ProcessVersionInfoOriginalFileName: PowerShell.EXE
+- name: encoded flag enc
+  expected: 1
+  rows:
+  - Timestamp: '2026-01-15T12:00:00Z'
+    ReportId: 1
+    DeviceId: lab-device-001
+    DeviceName: lab-host
+    FileName: powershell.exe
+    ProcessCommandLine: powershell.exe -enc EXAMPLE
+    InitiatingProcessFileName: explorer.exe
+    FolderPath: C:\Windows\System32
+    ProcessVersionInfoOriginalFileName: PowerShell.EXE
+- name: encoded flag enco
+  expected: 1
+  rows:
+  - Timestamp: '2026-01-15T12:00:00Z'
+    ReportId: 1
+    DeviceId: lab-device-001
+    DeviceName: lab-host
+    FileName: powershell.exe
+    ProcessCommandLine: powershell.exe -enco EXAMPLE
+    InitiatingProcessFileName: explorer.exe
+    FolderPath: C:\Windows\System32
+    ProcessVersionInfoOriginalFileName: PowerShell.EXE
+- name: encoded flag encod
+  expected: 1
+  rows:
+  - Timestamp: '2026-01-15T12:00:00Z'
+    ReportId: 1
+    DeviceId: lab-device-001
+    DeviceName: lab-host
+    FileName: powershell.exe
+    ProcessCommandLine: powershell.exe -encod EXAMPLE
+    InitiatingProcessFileName: explorer.exe
+    FolderPath: C:\Windows\System32
+    ProcessVersionInfoOriginalFileName: PowerShell.EXE
+- name: encoded flag encode
+  expected: 1
+  rows:
+  - Timestamp: '2026-01-15T12:00:00Z'
+    ReportId: 1
+    DeviceId: lab-device-001
+    DeviceName: lab-host
+    FileName: powershell.exe
+    ProcessCommandLine: powershell.exe -encode EXAMPLE
+    InitiatingProcessFileName: explorer.exe
+    FolderPath: C:\Windows\System32
+    ProcessVersionInfoOriginalFileName: PowerShell.EXE
+- name: encoded flag encoded
+  expected: 1
+  rows:
+  - Timestamp: '2026-01-15T12:00:00Z'
+    ReportId: 1
+    DeviceId: lab-device-001
+    DeviceName: lab-host
+    FileName: powershell.exe
+    ProcessCommandLine: powershell.exe -encoded EXAMPLE
+    InitiatingProcessFileName: explorer.exe
+    FolderPath: C:\Windows\System32
+    ProcessVersionInfoOriginalFileName: PowerShell.EXE
+- name: encoded flag encodedc
+  expected: 1
+  rows:
+  - Timestamp: '2026-01-15T12:00:00Z'
+    ReportId: 1
+    DeviceId: lab-device-001
+    DeviceName: lab-host
+    FileName: powershell.exe
+    ProcessCommandLine: powershell.exe -encodedc EXAMPLE
+    InitiatingProcessFileName: explorer.exe
+    FolderPath: C:\Windows\System32
+    ProcessVersionInfoOriginalFileName: PowerShell.EXE
+- name: encoded flag encodedco
+  expected: 1
+  rows:
+  - Timestamp: '2026-01-15T12:00:00Z'
+    ReportId: 1
+    DeviceId: lab-device-001
+    DeviceName: lab-host
+    FileName: powershell.exe
+    ProcessCommandLine: powershell.exe -encodedco EXAMPLE
+    InitiatingProcessFileName: explorer.exe
+    FolderPath: C:\Windows\System32
+    ProcessVersionInfoOriginalFileName: PowerShell.EXE
+- name: encoded flag encodedcom
+  expected: 1
+  rows:
+  - Timestamp: '2026-01-15T12:00:00Z'
+    ReportId: 1
+    DeviceId: lab-device-001
+    DeviceName: lab-host
+    FileName: powershell.exe
+    ProcessCommandLine: powershell.exe -encodedcom EXAMPLE
+    InitiatingProcessFileName: explorer.exe
+    FolderPath: C:\Windows\System32
+    ProcessVersionInfoOriginalFileName: PowerShell.EXE
+- name: encoded flag encodedcomm
+  expected: 1
+  rows:
+  - Timestamp: '2026-01-15T12:00:00Z'
+    ReportId: 1
+    DeviceId: lab-device-001
+    DeviceName: lab-host
+    FileName: powershell.exe
+    ProcessCommandLine: powershell.exe -encodedcomm EXAMPLE
+    InitiatingProcessFileName: explorer.exe
+    FolderPath: C:\Windows\System32
+    ProcessVersionInfoOriginalFileName: PowerShell.EXE
+- name: encoded flag encodedcomma
+  expected: 1
+  rows:
+  - Timestamp: '2026-01-15T12:00:00Z'
+    ReportId: 1
+    DeviceId: lab-device-001
+    DeviceName: lab-host
+    FileName: powershell.exe
+    ProcessCommandLine: powershell.exe -encodedcomma EXAMPLE
+    InitiatingProcessFileName: explorer.exe
+    FolderPath: C:\Windows\System32
+    ProcessVersionInfoOriginalFileName: PowerShell.EXE
+- name: encoded flag encodedcomman
+  expected: 1
+  rows:
+  - Timestamp: '2026-01-15T12:00:00Z'
+    ReportId: 1
+    DeviceId: lab-device-001
+    DeviceName: lab-host
+    FileName: powershell.exe
+    ProcessCommandLine: powershell.exe -encodedcomman EXAMPLE
+    InitiatingProcessFileName: explorer.exe
+    FolderPath: C:\Windows\System32
+    ProcessVersionInfoOriginalFileName: PowerShell.EXE
+- name: encoded flag encodedcommand
+  expected: 1
+  rows:
+  - Timestamp: '2026-01-15T12:00:00Z'
+    ReportId: 1
+    DeviceId: lab-device-001
+    DeviceName: lab-host
+    FileName: powershell.exe
+    ProcessCommandLine: powershell.exe -encodedcommand EXAMPLE
+    InitiatingProcessFileName: explorer.exe
+    FolderPath: C:\Windows\System32
+    ProcessVersionInfoOriginalFileName: PowerShell.EXE
+- name: case and whitespace
+  expected: 1
+  rows:
+  - Timestamp: '2026-01-15T12:00:00Z'
+    ReportId: 1
+    DeviceId: lab-device-001
+    DeviceName: lab-host
+    FileName: powershell.exe
+    ProcessCommandLine: "powershell.exe\t-ENC\tEXAMPLE"
+    InitiatingProcessFileName: explorer.exe
+    FolderPath: C:\Windows\System32
+    ProcessVersionInfoOriginalFileName: PowerShell.EXE
+- name: quoted flag
+  expected: 1
+  rows:
+  - Timestamp: '2026-01-15T12:00:00Z'
+    ReportId: 1
+    DeviceId: lab-device-001
+    DeviceName: lab-host
+    FileName: powershell.exe
+    ProcessCommandLine: powershell.exe "-enc" EXAMPLE
+    InitiatingProcessFileName: explorer.exe
+    FolderPath: C:\Windows\System32
+    ProcessVersionInfoOriginalFileName: PowerShell.EXE
+- name: renamed binary original name
+  expected: 1
+  rows:
+  - Timestamp: '2026-01-15T12:00:00Z'
+    ReportId: 1
+    DeviceId: lab-device-001
+    DeviceName: lab-host
+    FileName: lab-host.exe
+    ProcessCommandLine: lab-host.exe -enc EXAMPLE
+    InitiatingProcessFileName: explorer.exe
+    FolderPath: C:\Windows\System32
+    ProcessVersionInfoOriginalFileName: PowerShell.EXE
+- name: pwsh original name
+  expected: 1
+  rows:
+  - Timestamp: '2026-01-15T12:00:00Z'
+    ReportId: 1
+    DeviceId: lab-device-001
+    DeviceName: lab-host
+    FileName: lab-host.exe
+    ProcessCommandLine: lab-host.exe -enc EXAMPLE
+    InitiatingProcessFileName: explorer.exe
+    FolderPath: C:\Windows\System32
+    ProcessVersionInfoOriginalFileName: pwsh.dll
+- name: missing original name
+  expected: 1
+  rows:
+  - Timestamp: '2026-01-15T12:00:00Z'
+    ReportId: 1
+    DeviceId: lab-device-001
+    DeviceName: lab-host
+    FileName: powershell.exe
+    ProcessCommandLine: powershell.exe -enc EXAMPLE
+    InitiatingProcessFileName: explorer.exe
+    FolderPath: C:\Windows\System32
+    ProcessVersionInfoOriginalFileName: ''
+- name: unrelated flag
+  expected: 0
+  rows:
+  - Timestamp: '2026-01-15T12:00:00Z'
+    ReportId: 1
+    DeviceId: lab-device-001
+    DeviceName: lab-host
+    FileName: powershell.exe
+    ProcessCommandLine: powershell.exe -ExecutionPolicy RemoteSigned
+    InitiatingProcessFileName: explorer.exe
+    FolderPath: C:\Windows\System32
+    ProcessVersionInfoOriginalFileName: PowerShell.EXE
+- name: encoded arguments not command
+  expected: 0
+  rows:
+  - Timestamp: '2026-01-15T12:00:00Z'
+    ReportId: 1
+    DeviceId: lab-device-001
+    DeviceName: lab-host
+    FileName: powershell.exe
+    ProcessCommandLine: powershell.exe -EncodedArguments EXAMPLE
+    InitiatingProcessFileName: explorer.exe
+    FolderPath: C:\Windows\System32
+    ProcessVersionInfoOriginalFileName: PowerShell.EXE
+- name: embedded word not a flag
+  expected: 0
+  rows:
+  - Timestamp: '2026-01-15T12:00:00Z'
+    ReportId: 1
+    DeviceId: lab-device-001
+    DeviceName: lab-host
+    FileName: powershell.exe
+    ProcessCommandLine: powershell.exe file-encodedcommand.txt
+    InitiatingProcessFileName: explorer.exe
+    FolderPath: C:\Windows\System32
+    ProcessVersionInfoOriginalFileName: PowerShell.EXE
+- name: unrelated process
+  expected: 0
+  rows:
+  - Timestamp: '2026-01-15T12:00:00Z'
+    ReportId: 1
+    DeviceId: lab-device-001
+    DeviceName: lab-host
+    FileName: notepad.exe
+    ProcessCommandLine: notepad.exe -enc EXAMPLE
+    InitiatingProcessFileName: explorer.exe
+    FolderPath: C:\Windows\System32
+    ProcessVersionInfoOriginalFileName: notepad.exe

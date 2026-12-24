@@ -5,42 +5,136 @@ columns:
   Result: string
   InitiatedBy: dynamic
   TargetResources: dynamic
+  Category: string
 cases:
-- name: suspicious example
+- name: 'completed: Add member to role'
   expected: 1
   rows:
-  - &id001
-    TimeGenerated: '2026-01-15T12:00:00Z'
+  - TimeGenerated: '2026-01-15T12:00:00Z'
     OperationName: Add member to role
     Result: success
-    InitiatedBy:
+    InitiatedBy: &id001
       user:
         id: 11111111-2222-3333-4444-555555555555
-    TargetResources:
+    TargetResources: &id002
     - displayName: Synthetic Lab Role
-- name: benign example
-  expected: 0
-  rows:
-  - &id002
-    TimeGenerated: '2026-01-15T12:00:00Z'
-    OperationName: Add member to role
-    Result: failure
-    InitiatedBy:
-      user:
-        id: 11111111-2222-3333-4444-555555555555
-    TargetResources:
-    - displayName: Synthetic Lab Role
-- name: mixed events
+    Category: RoleManagement
+- name: 'completed: Add member to role completed (eligible)'
   expected: 1
   rows:
-  - *id001
-  - *id002
-- name: missing actor is excluded
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    OperationName: Add member to role completed (eligible)
+    Result: success
+    InitiatedBy: *id001
+    TargetResources: *id002
+    Category: RoleManagement
+- name: 'completed: Add eligible member to role in PIM completed (permanent)'
+  expected: 1
+  rows:
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    OperationName: Add eligible member to role in PIM completed (permanent)
+    Result: success
+    InitiatedBy: *id001
+    TargetResources: *id002
+    Category: RoleManagement
+- name: 'completed: Add eligible member to role in PIM completed (timebound)'
+  expected: 1
+  rows:
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    OperationName: Add eligible member to role in PIM completed (timebound)
+    Result: success
+    InitiatedBy: *id001
+    TargetResources: *id002
+    Category: RoleManagement
+- name: 'completed: Add member to role in PIM completed (permanent)'
+  expected: 1
+  rows:
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    OperationName: Add member to role in PIM completed (permanent)
+    Result: success
+    InitiatedBy: *id001
+    TargetResources: *id002
+    Category: RoleManagement
+- name: 'completed: Add member to role in PIM completed (timebound)'
+  expected: 1
+  rows:
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    OperationName: Add member to role in PIM completed (timebound)
+    Result: success
+    InitiatedBy: *id001
+    TargetResources: *id002
+    Category: RoleManagement
+- name: 'completed: Add member to role completed (PIM activation)'
+  expected: 1
+  rows:
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    OperationName: Add member to role completed (PIM activation)
+    Result: success
+    InitiatedBy: *id001
+    TargetResources: *id002
+    Category: RoleManagement
+- name: 'completed: Add member to role outside of PIM (permanent)'
+  expected: 1
+  rows:
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    OperationName: Add member to role outside of PIM (permanent)
+    Result: success
+    InitiatedBy: *id001
+    TargetResources: *id002
+    Category: RoleManagement
+- name: failed assignment
+  expected: 0
+  rows:
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    OperationName: Add member to role
+    Result: failure
+    InitiatedBy: *id001
+    TargetResources: *id002
+    Category: RoleManagement
+- name: PIM request only
+  expected: 0
+  rows:
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    OperationName: Add eligible member to role in PIM requested (permanent)
+    Result: success
+    InitiatedBy: *id001
+    TargetResources: *id002
+    Category: RoleManagement
+- name: PIM approval only
+  expected: 0
+  rows:
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    OperationName: Add member to role request approved (PIM activation)
+    Result: success
+    InitiatedBy: *id001
+    TargetResources: *id002
+    Category: RoleManagement
+- name: group category excluded
   expected: 0
   rows:
   - TimeGenerated: '2026-01-15T12:00:00Z'
     OperationName: Add member to role
     Result: success
+    InitiatedBy: *id001
+    TargetResources: *id002
+    Category: GroupManagement
+- name: application initiated assignment
+  expected: 1
+  rows:
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    OperationName: Add member to role
+    Result: success
+    InitiatedBy:
+      app:
+        servicePrincipalId: 22222222-3333-4444-5555-666666666666
+    TargetResources: *id002
+    Category: RoleManagement
+- name: missing actor still merits review
+  expected: 1
+  rows:
+  - TimeGenerated: '2026-01-15T12:00:00Z'
+    OperationName: Add member to role
+    Result: success
     InitiatedBy: {}
-    TargetResources:
-    - displayName: Synthetic Lab Role
+    TargetResources: *id002
+    Category: RoleManagement

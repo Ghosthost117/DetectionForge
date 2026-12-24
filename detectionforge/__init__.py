@@ -1,1 +1,1 @@
-"""Microsoft detection-as-code workflow and original offline regression lab."""
+"""Detection as code for Microsoft Sentinel and Defender XDR."""

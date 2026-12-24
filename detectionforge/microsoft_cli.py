@@ -5,11 +5,12 @@ import argparse
 import json
 import os
 from pathlib import Path
+from tempfile import TemporaryDirectory
 import sys
 
 from .cloud import Client
 from .onboarding import export_rules, response_items, stage_candidates
-from .operations import resolve_target, diagnostics
+from .operations import resolve_target, diagnostics, setup_target
 from .fixtures import run_cases as run_kql_cases
 from .microsoft import ForgeError, init, load_rules, new_rule, payload, target_config, target_fingerprint
 
@@ -39,9 +40,19 @@ def report_to_ci(report):
 def parser():
     p = argparse.ArgumentParser(prog="forge", description=__doc__)
     p.add_argument("--root", type=Path, default=Path.cwd(), help="Project root (default current directory)")
-    p.add_argument("--version", action="version", version="DetectionForge 0.3.0")
+    p.add_argument("--version", action="version", version="DetectionForge 0.3.1")
     sub = p.add_subparsers(dest="command", required=True)
     sub.add_parser("init", help="Create starter Sentinel and XDR rules and target config")
+    sub.add_parser("demo", help="Try the complete offline workflow in a temporary project")
+    setup = sub.add_parser("setup", help="Configure a lab target locally; prompts for missing identifiers")
+    setup.add_argument("platform", choices=("sentinel", "xdr"))
+    setup.add_argument("--target", help="Profile name (default sentinel-lab or xdr-lab)")
+    setup.add_argument("--tenant-id")
+    setup.add_argument("--subscription-id")
+    setup.add_argument("--resource-group")
+    setup.add_argument("--workspace")
+    setup.add_argument("--workspace-id")
+    setup.add_argument("--replace", action="store_true", help="Replace an existing local profile")
     new = sub.add_parser("new", help="Scaffold one disabled detection")
     new.add_argument("platform", choices=("sentinel", "xdr"))
     new.add_argument("slug")
@@ -92,10 +103,63 @@ def parser():
     return p
 
 
+def offline_demo(root):
+    """Run the shipped sample data without using the configured tenant or cloud client."""
+    rules = load_rules(root)
+    tested = [r for r in rules if r.path.with_name("cases.yml").is_file()]
+    print("DetectionForge demo — offline, no credentials or cloud writes")
+    print(f"1. VALIDATE: {len(rules)} manifests linted; {len(tested)} with fixtures.")
+    report = run_kql_cases(tested, require=True)
+    print(f"2. TEST: {len(report['cases'])} synthetic scenarios COMPILED (not executed).")
+    with TemporaryDirectory(prefix="forge-demo-") as temporary:
+        lab = Path(temporary)
+        init(lab)
+        for platform in ("sentinel", "xdr"):
+            target = target_config(lab, f"{platform}-lab")
+            sample = root / "fixtures" / "import" / f"{platform}.json"
+            if sample.is_file():
+                folder, inventory = export_rules(lab, target, response_items(sample))
+                staged = stage_candidates(lab, target, folder)
+                print(f"   {platform}: {len(inventory['entries'])} fictional rules imported; {len(staged)} candidate(s) staged.")
+            for rule in [r for r in load_rules(lab) if r.platform == platform]:
+                payload(rule)
+    for rule in rules:
+        payload(rule)
+    print(f"3. PLAN: {len(rules)} project detections compiled into native API payloads.")
+    print("Next: forge catalog, forge setup sentinel (or xdr), then forge import.")
+    print("Demo complete. Your project and Microsoft tenant were not changed.")
+    return 0
+
+
 def main(argv=None):
     args = parser().parse_args(argv)
     root = args.root.resolve()
     try:
+        if args.command == "demo":
+            return offline_demo(root)
+        if args.command == "setup":
+            fields = {"tenant_id": "Entra tenant GUID"}
+            sentinel_fields = {"subscription_id": "Azure subscription GUID", "resource_group": "Resource group",
+                               "workspace": "Log Analytics workspace name", "workspace_id": "Log Analytics workspace GUID"}
+            if args.platform == "sentinel":
+                fields.update(sentinel_fields)
+            elif any(getattr(args, key) is not None for key in sentinel_fields):
+                raise ForgeError("Sentinel workspace options are not used for XDR")
+            if not (root / "forge.yml").is_file():
+                raise ForgeError("Run forge init in an empty project, or run setup from the repository root")
+            values = {}
+            for key, prompt in fields.items():
+                value = getattr(args, key)
+                if value is None:
+                    if not sys.stdin.isatty():
+                        raise ForgeError("Missing --" + key.replace("_", "-") + "; supply it or run interactively")
+                    value = input(prompt + ": ")
+                values[key] = value.strip()
+            name = args.target or args.platform + "-lab"
+            setup_target(root, args.platform, name, values, args.replace)
+            print(f"Configured {name} in git-ignored forge.local.yml; no authentication or cloud calls performed.")
+            print("Next: forge doctor, authenticate your lab identity, then forge import " + args.platform + " --target " + name)
+            return 0
         if args.command == "init":
             init(root)
             print("Initialized forge.yml and two disabled starter rules. Next: edit the KQL, then forge check.")
@@ -263,6 +327,9 @@ def main(argv=None):
             elif not args.online:
                 print("Run again with --json for the API payload, or --online for a remote diff.")
         return 0
+    except (EOFError, KeyboardInterrupt):
+        print("FORGE: setup cancelled", file=sys.stderr)
+        return 1
     except (ForgeError, OSError) as exc:
         print(f"FORGE ERROR: {exc}", file=sys.stderr)
         return 1

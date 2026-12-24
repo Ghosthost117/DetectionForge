@@ -1,5 +1,6 @@
 AuditLogs
-| where OperationName =~ "Add member to role" and Result =~ "success"
-| extend ActorId = tostring(InitiatedBy.user.id)
-| where isnotempty(ActorId)
-| project TimeGenerated, ActorId, OperationName, TargetResources
+| where Category =~ "RoleManagement" and Result =~ "success"
+| where OperationName in~ ("Add member to role", "Add member to role completed (eligible)", "Add eligible member to role in PIM completed (permanent)", "Add eligible member to role in PIM completed (timebound)", "Add member to role in PIM completed (permanent)", "Add member to role in PIM completed (timebound)", "Add member to role completed (PIM activation)", "Add member to role outside of PIM (permanent)")
+| extend ActorId = tostring(InitiatedBy.user.id), ActorAppId = tostring(InitiatedBy.app.servicePrincipalId)
+| extend AssignmentKind = case(OperationName contains "eligible", "Eligibility", OperationName contains "PIM activation", "Activation", OperationName contains "in PIM", "PIM assignment", "Direct assignment")
+| project TimeGenerated, ActorId, ActorAppId, OperationName, AssignmentKind, TargetResources

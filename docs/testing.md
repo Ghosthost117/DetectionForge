@@ -43,6 +43,8 @@ cases:
 
 These cases use invented identifiers, reserved example domains and documentation IPs. The runner requires at least one positive and one negative case for each tested manifest and validates exact row schemas, types, duplicate names and bounds. It appends a native `summarize ForgeCount=count()` and uses the actual API's row count result. `--include-kql --json` exposes locally compiled KQL for review.
 
+The five hardened rules add scenario coverage for client classifications, credential-failure codes, completed PIM actions, flag token boundaries, and original process metadata. The regex unit test checks only the expression in Python, not the Kusto runtime.
+
 The fixture compiler is intentionally limited to a single leading table and a restricted pipeline. It rejects common multi-source/control constructs, but is not a security sandbox. Execute only trusted, reviewed KQL in isolated labs. Advanced KQL may require separate manual tests. Live synthetic query execution, including datatable support in each service/tenant, is not yet acceptance tested.
 
 ## Commands
@@ -58,7 +60,7 @@ Local compilation labels results COMPILED, never PASS for native behavioral test
 
 For a deployment where pending rules all have fixtures, add `--verify-fixtures` with `--apply` to require passing live synthetic cases before any write.
 
-The offline unit suite exercises fixture generation, result interpretation, wrong/missing schemas and simulated remote state. The 54 scenarios expand starter detections with threshold boundaries and mixed benign/suspicious events, but do not establish field availability, security efficacy, performance or positive predictive value in real telemetry.
+The offline unit suite exercises fixture generation, result interpretation, wrong/missing schemas and simulated remote state. The 112 scenarios expand starter detections with threshold boundaries and mixed benign/suspicious events, but do not establish field availability, security efficacy, performance or positive predictive value in real telemetry.
 
 ## References
 

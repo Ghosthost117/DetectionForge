@@ -357,7 +357,8 @@ def new_rule(root: Path, platform: str, slug: str, title: str | None = None,
         data.update(lookback_minutes=60, threshold=0, entities=[{"type":"ip", "column":"IPAddress"}])
         query = """// Replace this example with your KQL. Keep TimeGenerated and mapped columns.
 SigninLogs
-| where ResultType != "0"
+| where ResultType in ("50126", "50064")
+| where isnotempty(IPAddress)
 | summarize FailedAttempts=count(), LastSeen=max(TimeGenerated) by IPAddress
 | where FailedAttempts >= 10
 | project TimeGenerated=LastSeen, IPAddress, FailedAttempts
@@ -410,12 +411,33 @@ def init(root: Path) -> None:
     new_rule(root, "xdr", "mshta-remote-content")
 
 
+def read_config(root: Path) -> dict:
+    """Merge private target profiles over the portable project defaults."""
+    base = read_yaml(root / "forge.yml")
+    require_keys(base, {"targets"})
+    if not isinstance(base["targets"], dict):
+        raise ForgeError("Targets must be a mapping")
+    profiles = dict(base["targets"])
+    local = root / "forge.local.yml"
+    if local.is_symlink():
+        raise ForgeError("Symlinked local configuration is not supported")
+    if local.exists():
+        data = read_yaml(local)
+        require_keys(data, {"targets"})
+        if not isinstance(data["targets"], dict):
+            raise ForgeError("Local targets must be a mapping")
+        profiles.update(data["targets"])
+    return {"targets": profiles}
+
+
 def target_config(root: Path, target: str, online=False) -> dict:
-    config = read_yaml(root / "forge.yml")
-    require_keys(config, {"targets"})
-    if not isinstance(config["targets"], dict) or target not in config["targets"]:
-        raise ForgeError(f"Unknown target {target!r}; edit forge.yml")
-    d = config["targets"][target]
+    config = read_config(root)
+    if target not in config["targets"]:
+        raise ForgeError(f"Unknown target {target!r}; run forge setup or edit forge.yml")
+    return validate_target(config["targets"][target], target, online)
+
+
+def validate_target(d: dict, target: str, online=False) -> dict:
     if not isinstance(d, dict) or d.get("platform") not in PLATFORMS:
         raise ForgeError("Target platform must be sentinel or xdr")
     required = {"platform", "tenant_id"}

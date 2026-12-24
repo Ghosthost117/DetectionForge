@@ -1,7 +1,9 @@
 id: e3909c49-b7c0-58a5-a7af-561923cca6f9
 platform: xdr
 name: PowerShell process with encoded-command flag
-description: Look for an encoded-command flag in PowerShell command lines. Legitimate automation can use encoding.
+description: Look for token-bounded encoded-command candidates including short flag
+  forms. File and original image names are checked. This is a command-line heuristic,
+  not a full PowerShell parser; legitimate automation and script arguments can match.
 severity: medium
 enabled: false
 frequency_minutes: 60

@@ -1,8 +1,9 @@
 id: e26a25df-5c6e-46fe-8c47-c8e53fca5e97
 platform: sentinel
-name: Entra role membership added
-description: Detect successful addition of a member to an Entra directory role. Review
-  all role changes, including expected administration.
+name: Entra directory role assigned or activated
+description: Detect successful direct and completed PIM eligible or active Entra directory-role
+  assignments and activations. Includes application-initiated and unattributed changes.
+  Requests alone are excluded; expected administration may match.
 severity: high
 enabled: false
 frequency_minutes: 15
